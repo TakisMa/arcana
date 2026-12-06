@@ -1,0 +1,10 @@
+/* Global styles kept to a minimum: Vuetify and the theme do the rest. Fonts are system fonts, so nothing loads from
+   the network. */
+:root {
+  --arcana-heading-font: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+}
+
+.arcana-heading {
+  font-family: var(--arcana-heading-font);
+  letter-spacing: 0.01em;
+}
