@@ -23,7 +23,7 @@ test('exports a campaign, restores it after deletion, and adds a copy when it al
   await expect(page.getByText('Start your first campaign')).toBeVisible()
 
   let chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Import backup' }).click()
+  await page.getByRole('button', { name: 'Import Campaign' }).click()
   await (await chooser).setFiles(file)
   await expect(page.getByText('Imported “Ζωντανή Ιστορία”.')).toBeVisible()
 
@@ -34,7 +34,7 @@ test('exports a campaign, restores it after deletion, and adds a copy when it al
 
   await page.getByRole('link', { name: 'Arcana, all campaigns' }).click()
   chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Import backup' }).click()
+  await page.getByRole('button', { name: 'Import Campaign' }).click()
   await (await chooser).setFiles(file)
   await expect(page.getByText('already here, so a copy was added')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ζωντανή Ιστορία' })).toHaveCount(2)
@@ -43,7 +43,7 @@ test('exports a campaign, restores it after deletion, and adds a copy when it al
 test('refuses a file that is not a backup', async ({ page }) => {
   await page.goto('/')
   const chooser = page.waitForEvent('filechooser')
-  await page.getByRole('button', { name: 'Import backup' }).click()
+  await page.getByRole('button', { name: 'Import Campaign' }).click()
   await (await chooser).setFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') })
   await expect(page.getByText('This file is not an Arcana backup.')).toBeVisible()
 })

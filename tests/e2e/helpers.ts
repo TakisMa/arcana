@@ -4,7 +4,7 @@ import { expect, type Page } from '@playwright/test'
 /** A made-up campaign, opened on its overview. */
 export async function createCampaign(page: Page, name: string) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'New campaign' }).first().click()
+  await page.getByRole('button', { name: 'New Campaign' }).first().click()
   await page.getByRole('dialog').getByLabel('Campaign name').fill(name)
   await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
   await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
