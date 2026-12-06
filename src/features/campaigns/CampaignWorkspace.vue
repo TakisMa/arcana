@@ -1,0 +1,72 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { useDisplay } from 'vuetify'
+import { mdiBookOpenPageVariant } from '@mdi/js'
+import { useCampaignsStore } from '@/stores/campaigns'
+import { useUiStore } from '@/stores/ui'
+import { useWorkspaceStore } from '@/stores/workspace'
+import { CAMPAIGN_SECTIONS } from './sections'
+
+const route = useRoute()
+const campaigns = useCampaignsStore()
+const workspace = useWorkspaceStore()
+const ui = useUiStore()
+const { mdAndUp } = useDisplay()
+
+const campaignId = computed(() => route.params.campaignId as string)
+const campaign = computed(() => campaigns.get(campaignId.value))
+const missing = ref(false)
+
+watch(
+  campaignId,
+  async id => {
+    missing.value = false
+    if (!campaigns.loaded) await campaigns.load()
+    if (!campaigns.get(id)) {
+      missing.value = true
+      workspace.close()
+      return
+    }
+    await workspace.open(id)
+  },
+  { immediate: true },
+)
+
+const drawer = computed({
+  get: () => ui.drawer ?? mdAndUp.value,
+  set: value => (ui.drawer = value),
+})
+const ready = computed(() => !missing.value && workspace.ownerId === campaignId.value)
+</script>
+
+<template>
+  <v-navigation-drawer v-if="campaign" v-model="drawer" :permanent="mdAndUp" width="240">
+    <v-list nav density="comfortable" aria-label="Campaign sections">
+      <v-list-item
+        v-for="section in CAMPAIGN_SECTIONS"
+        :key="section.key"
+        :to="{ name: section.key, params: { campaignId } }"
+        :prepend-icon="section.icon"
+        :title="section.title"
+        :exact="section.key === 'overview'"
+        color="primary"
+      />
+    </v-list>
+  </v-navigation-drawer>
+
+  <v-main>
+    <v-empty-state
+      v-if="missing"
+      :icon="mdiBookOpenPageVariant"
+      headline="Campaign not found"
+      text="It may have been deleted. Your other campaigns are in the library."
+    >
+      <template #actions>
+        <v-btn color="primary" to="/">Back to campaigns</v-btn>
+      </template>
+    </v-empty-state>
+    <v-progress-linear v-else-if="!ready" indeterminate color="primary" />
+    <router-view v-else :key="campaignId" />
+  </v-main>
+</template>
