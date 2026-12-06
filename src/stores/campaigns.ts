@@ -1,9 +1,11 @@
 import { computed, ref, type Ref } from 'vue'
 import { defineStore } from 'pinia'
+import { BackupError, backupFileName } from '@/domain/backup'
 import { createCampaign } from '@/domain/factories'
 import { withPatch } from '@/domain/records'
 import { OWNED_KINDS, type Campaign, type Id } from '@/domain/types'
 import { normalizeName } from '@/domain/validation'
+import { exportCampaigns, importBackup as importBackupFile, type ImportResult } from '@/services/backup'
 import { storage } from '@/services/storage'
 import { useWorkspaceStore } from './workspace'
 
@@ -57,5 +59,31 @@ export const useCampaignsStore = defineStore('campaigns', () => {
     if (workspace.ownerId === id) workspace.close()
   }
 
-  return { records, loaded, list, get, load, create, update, remove }
+  /** A backup file of the given campaigns (all of them when none are given), ready to download. */
+  async function exportBackup(ids: readonly Id[] = list.value.map(c => c.id)): Promise<{ blob: Blob; name: string }> {
+    const backup = await exportCampaigns(storage(), ids)
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
+    return {
+      blob,
+      name: backupFileName(
+        backup.campaigns.map(bundle => bundle.campaign),
+        new Date(),
+      ),
+    }
+  }
+
+  /** Adds the campaigns in a backup file. Campaigns already here are kept, and the file's copies added beside them. */
+  async function importBackup(file: Blob): Promise<ImportResult> {
+    let json: unknown
+    try {
+      json = JSON.parse(await file.text())
+    } catch {
+      throw new BackupError('This file is not an Arcana backup.')
+    }
+    const result = await importBackupFile(storage(), json)
+    await load()
+    return result
+  }
+
+  return { records, loaded, list, get, load, create, update, remove, exportBackup, importBackup }
 })

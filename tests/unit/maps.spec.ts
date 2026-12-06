@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CREATURE_SIZES, isLightColor, mapsUsingToken, sizeTitle, tokenInitial } from '@/domain/tokens'
 import { createOwned } from '@/domain/factories'
+import { freeSpot } from '@/domain/grid'
 import { useCampaignsStore } from '@/stores/campaigns'
 import { imageProblem } from '@/stores/images'
 import { useMapsStore, useTokensStore } from '@/stores/records'
@@ -142,5 +143,29 @@ describe('maps store', () => {
 
     await useWorkspaceStore().remove('tokens', goblin.id)
     expect(maps.get(map.id)!.placements.map(p => p.tokenId)).toEqual([ogre.id])
+  })
+})
+
+describe('free spots for new tokens', () => {
+  const grid = { enabled: true, size: 70, offsetX: 0, offsetY: 0 }
+
+  it('keeps the start when it is free', () => {
+    expect(freeSpot({ x: 140, y: 140 }, 70, [], grid, 700, 700)).toEqual({ x: 140, y: 140 })
+  })
+
+  it('moves to the nearest free square around taken ones', () => {
+    const taken = [{ x: 140, y: 140, extent: 70 }]
+    expect(freeSpot({ x: 140, y: 140 }, 70, taken, grid, 700, 700)).toEqual({ x: 70, y: 70 })
+  })
+
+  it('accounts for large tokens and the map edge', () => {
+    const taken = [{ x: 0, y: 0, extent: 140 }]
+    // The squares up and left of the start are off the map; the 2×2 token blocks (70, 0) and (0, 70).
+    expect(freeSpot({ x: 0, y: 0 }, 70, taken, grid, 700, 700)).toEqual({ x: 140, y: 0 })
+  })
+
+  it('falls back to the start when the map is full', () => {
+    const taken = [{ x: 0, y: 0, extent: 140 }]
+    expect(freeSpot({ x: 0, y: 0 }, 70, taken, grid, 140, 140)).toEqual({ x: 0, y: 0 })
   })
 })

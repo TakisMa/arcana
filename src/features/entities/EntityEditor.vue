@@ -167,7 +167,7 @@ function locationRoute(id: string) {
     <ConfirmDialog
       v-model="confirmDelete"
       :title="`Delete ${labels.singular}?`"
-      :text="`“${record.name}” will be deleted${connectionCount ? `, along with ${connectionCount} connection${connectionCount === 1 ? '' : 's'}` : ''}. This can't be undone.`"
+      :text="`“${record.name}” will be deleted${connectionCount ? `, along with ${connectionCount} connection${connectionCount === 1 ? '' : 's'}` : ''}. This can’t be undone.`"
       :confirm-text="`Delete ${labels.singular}`"
       @confirm="remove"
     />

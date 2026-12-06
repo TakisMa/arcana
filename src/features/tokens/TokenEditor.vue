@@ -14,7 +14,7 @@ import { ENTITY_LABELS } from '@/features/entities/labels'
 import { useMapsStore, useTokensStore } from '@/stores/records'
 import { useUiStore } from '@/stores/ui'
 import { useWorkspaceStore } from '@/stores/workspace'
-import ImagePicker from '@/components/ImagePicker.vue'
+import FilePicker from '@/components/FilePicker.vue'
 import TokenAvatar from './TokenAvatar.vue'
 
 const props = defineProps<{ token: Token }>()
@@ -147,7 +147,7 @@ async function remove() {
         <div class="d-flex align-center ga-4 mb-4">
           <TokenAvatar :token="{ ...token, name: form.name, color: form.color }" size="96" />
           <div class="d-flex flex-column ga-2">
-            <ImagePicker
+            <FilePicker
               :label="token.imageAssetId ? 'Replace image' : 'Add image'"
               :icon="mdiImagePlus"
               @pick="setImage"

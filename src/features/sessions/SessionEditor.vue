@@ -114,7 +114,7 @@ async function remove() {
     <ConfirmDialog
       v-model="confirmDelete"
       title="Delete session?"
-      :text="`Session ${number}${session.title ? `, “${session.title}”,` : ''} will be deleted. Later sessions are renumbered. This can't be undone.`"
+      :text="`Session ${number}${session.title ? `, “${session.title}”,` : ''} will be deleted. Later sessions are renumbered. This can’t be undone.`"
       confirm-text="Delete session"
       @confirm="remove"
     />
