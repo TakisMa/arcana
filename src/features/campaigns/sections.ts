@@ -1,5 +1,12 @@
 import type { Component } from 'vue'
-import { mdiCalendarText, mdiViewDashboard } from '@mdi/js'
+import {
+  mdiAccountGroup,
+  mdiCalendarText,
+  mdiDramaMasks,
+  mdiMapMarker,
+  mdiShieldCrown,
+  mdiViewDashboard,
+} from '@mdi/js'
 import type { OwnedKind } from '@/domain/types'
 
 /** A page of the campaign workspace: a drawer entry and a route. */
@@ -15,7 +22,11 @@ export interface CampaignSection {
   kind?: OwnedKind
   /** Overview card text. */
   description?: string
+  /** Static props for the page component. */
+  props?: Record<string, unknown>
 }
+
+const entityPage = () => import('@/features/entities/EntityPage.vue')
 
 export const CAMPAIGN_SECTIONS: CampaignSection[] = [
   {
@@ -33,5 +44,45 @@ export const CAMPAIGN_SECTIONS: CampaignSection[] = [
     hasRecords: true,
     kind: 'sessions',
     description: 'Plans, plots and what happened at the table.',
+  },
+  {
+    key: 'players',
+    title: 'Players',
+    icon: mdiAccountGroup,
+    component: entityPage,
+    props: { entityKind: 'players' },
+    hasRecords: true,
+    kind: 'players',
+    description: 'The party, and how they connect to each other and your NPCs.',
+  },
+  {
+    key: 'npcs',
+    title: 'NPCs',
+    icon: mdiDramaMasks,
+    component: entityPage,
+    props: { entityKind: 'npcs' },
+    hasRecords: true,
+    kind: 'npcs',
+    description: 'Antagonists, allies and everyone in between.',
+  },
+  {
+    key: 'organizations',
+    title: 'Organizations',
+    icon: mdiShieldCrown,
+    component: entityPage,
+    props: { entityKind: 'organizations' },
+    hasRecords: true,
+    kind: 'organizations',
+    description: 'Factions, guilds and cults, and who belongs.',
+  },
+  {
+    key: 'locations',
+    title: 'Locations',
+    icon: mdiMapMarker,
+    component: entityPage,
+    props: { entityKind: 'locations' },
+    hasRecords: true,
+    kind: 'locations',
+    description: 'Realms, cities, dungeons and taverns.',
   },
 ]

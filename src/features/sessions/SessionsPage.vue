@@ -50,7 +50,7 @@ async function create() {
     <template #empty>
       <v-empty-state
         :icon="mdiCalendarText"
-        :headline="sessions.list.length ? 'Select a session' : 'Plan your first session'"
+        :title="sessions.list.length ? 'Select a session' : 'Plan your first session'"
         text="Each session keeps its title, description, plot, summary and general notes."
       >
         <template v-if="!sessions.list.length" #actions>
