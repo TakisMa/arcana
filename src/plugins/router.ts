@@ -7,6 +7,7 @@ const sectionRoutes: RouteRecordRaw[] = CAMPAIGN_SECTIONS.map(section => ({
   path: section.key === 'overview' ? '' : section.hasRecords ? `${section.key}/:recordId?` : section.key,
   name: section.key,
   component: section.component,
+  props: section.props,
 }))
 
 export const routes: RouteRecordRaw[] = [

@@ -67,6 +67,9 @@ const ready = computed(() => !missing.value && workspace.ownerId === campaignId.
       </template>
     </v-empty-state>
     <v-progress-linear v-else-if="!ready" indeterminate color="primary" />
-    <router-view v-else :key="campaignId" />
+    <!-- Keyed by section: sections that share a page component (players, NPCs…) must not reuse its instance. -->
+    <router-view v-else v-slot="{ Component, route: current }">
+      <component :is="Component" :key="`${campaignId}:${String(current.name)}`" />
+    </router-view>
   </v-main>
 </template>
