@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { mdiBookOpenPageVariant, mdiDelete, mdiDotsVertical, mdiPencil, mdiPlus } from '@mdi/js'
+import { mdiBookOpenPageVariant, mdiDelete, mdiDotsVertical, mdiDownload, mdiPencil, mdiPlus, mdiUpload } from '@mdi/js'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import FilePicker from '@/components/FilePicker.vue'
 import NameDialog from '@/components/NameDialog.vue'
+import { downloadBlob } from '@/composables/download'
 import { formatDate } from '@/composables/format'
 import type { Campaign } from '@/domain/types'
 import { excerpt } from '@/domain/text'
@@ -45,6 +47,31 @@ function startDelete(campaign: Campaign) {
   deleteOpen.value = true
 }
 
+async function exportBackup(campaign?: Campaign) {
+  try {
+    const { blob, name } = await campaigns.exportBackup(campaign ? [campaign.id] : undefined)
+    downloadBlob(blob, name)
+  } catch (error) {
+    ui.notify(error instanceof Error ? error.message : 'The backup could not be made.', 'error')
+  }
+}
+
+const importing = ref(false)
+async function importBackup(file: File) {
+  importing.value = true
+  try {
+    const { campaignIds, copies } = await campaigns.importBackup(file)
+    const count = campaignIds.length
+    const what = count === 1 ? `“${campaigns.get(campaignIds[0])?.name}”` : `${count} campaigns`
+    const copied = copies ? ` ${copies === 1 ? 'One was' : `${copies} were`} already here, so a copy was added.` : ''
+    ui.notify(count ? `Imported ${what}.${copied}` : 'This backup has no campaigns.', count ? 'success' : 'info')
+  } catch (error) {
+    ui.notify(error instanceof Error ? error.message : 'The backup could not be imported.', 'error')
+  } finally {
+    importing.value = false
+  }
+}
+
 async function remove() {
   const campaign = deleting.value
   if (!campaign) return
@@ -59,11 +86,23 @@ async function remove() {
       <div class="d-flex flex-wrap align-center ga-4 mb-6">
         <div class="flex-grow-1">
           <h1 class="arcana-heading text-h4">Campaigns</h1>
-          <p class="text-medium-emphasis mt-1">Everything for your table, saved on this device.</p>
+          <p class="text-medium-emphasis mt-1">
+            Everything for your table, saved in this browser. Export a backup to keep a copy or move to another device.
+          </p>
         </div>
-        <v-btn v-if="campaigns.list.length" color="primary" :prepend-icon="mdiPlus" @click="startCreate">
-          New campaign
-        </v-btn>
+        <div v-if="campaigns.list.length" class="d-flex flex-wrap align-center ga-2">
+          <FilePicker
+            label="Import backup"
+            accept="application/json,.json"
+            :icon="mdiUpload"
+            variant="text"
+            size="default"
+            :disabled="importing"
+            @pick="importBackup"
+          />
+          <v-btn variant="text" color="primary" :prepend-icon="mdiDownload" @click="exportBackup()">Export all</v-btn>
+          <v-btn color="primary" :prepend-icon="mdiPlus" @click="startCreate">New campaign</v-btn>
+        </div>
       </div>
 
       <v-row v-if="!campaigns.loaded">
@@ -75,11 +114,19 @@ async function remove() {
       <v-empty-state
         v-else-if="!campaigns.list.length"
         :icon="mdiBookOpenPageVariant"
-        headline="Start your first campaign"
+        title="Start your first campaign"
         text="A campaign holds your sessions, players, NPCs, organizations, locations, maps and tokens."
       >
         <template #actions>
           <v-btn color="primary" :prepend-icon="mdiPlus" @click="startCreate">New campaign</v-btn>
+          <FilePicker
+            label="Import backup"
+            accept="application/json,.json"
+            :icon="mdiUpload"
+            variant="text"
+            size="default"
+            @pick="importBackup"
+          />
         </template>
       </v-empty-state>
 
@@ -109,6 +156,7 @@ async function remove() {
                   </template>
                   <v-list density="compact">
                     <v-list-item :prepend-icon="mdiPencil" title="Rename" @click="startRename(campaign)" />
+                    <v-list-item :prepend-icon="mdiDownload" title="Export backup" @click="exportBackup(campaign)" />
                     <v-list-item
                       :prepend-icon="mdiDelete"
                       title="Delete"
@@ -152,7 +200,7 @@ async function remove() {
     <ConfirmDialog
       v-model="deleteOpen"
       title="Delete campaign?"
-      :text="`“${deleting?.name}” and all of its sessions, players, NPCs, organizations, locations, maps and tokens will be deleted from this device. This can't be undone.`"
+      :text="`“${deleting?.name}” and all of its sessions, players, NPCs, organizations, locations, maps and tokens will be deleted from this device. This can’t be undone.`"
       confirm-text="Delete campaign"
       @confirm="remove"
     />

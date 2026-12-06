@@ -15,15 +15,17 @@ import {
   mdiPlus,
   mdiClose,
   mdiChessPawn,
+  mdiMapMarkerRemove,
+  mdiPencil,
 } from '@mdi/js'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import ImagePicker from '@/components/ImagePicker.vue'
+import FilePicker from '@/components/FilePicker.vue'
 import NameDialog from '@/components/NameDialog.vue'
 import RichTextEditor from '@/components/RichTextEditor.vue'
 import SaveStatus from '@/components/SaveStatus.vue'
 import { readImageSize } from '@/composables/images'
 import { useAutosave } from '@/composables/useAutosave'
-import { clampToMap, snapToGrid, tokenExtent, type Point } from '@/domain/grid'
+import { clampToMap, freeSpot, snapToGrid, tokenExtent, type Point } from '@/domain/grid'
 import type { BattleMap, EntityRef, GridSettings, Id, Token } from '@/domain/types'
 import { requiredName } from '@/domain/validation'
 import TokenAvatar from '@/features/tokens/TokenAvatar.vue'
@@ -80,12 +82,23 @@ const withoutToken = computed(() => {
   ].filter(entry => !linked.has(`${entry.ref.type}:${entry.ref.id}`))
 })
 
-/** Where a new token goes: the middle of what's on screen, snapped and kept on the map. */
+/** Where a new token goes: the free spot nearest the middle of what's on screen, snapped and kept on the map. */
 function dropPoint(token: Token): Point {
-  const extent = tokenExtent(token.size, props.map.grid)
-  const center = canvas.value?.center() ?? { x: props.map.width / 2, y: props.map.height / 2 }
-  const point = snapToGrid({ x: center.x - extent / 2, y: center.y - extent / 2 }, props.map.grid)
-  return clampToMap(point, extent, props.map.width, props.map.height)
+  const { grid, width, height } = props.map
+  const extent = tokenExtent(token.size, grid)
+  const center = canvas.value?.center() ?? { x: width / 2, y: height / 2 }
+  const start = clampToMap(
+    snapToGrid({ x: center.x - extent / 2, y: center.y - extent / 2 }, grid),
+    extent,
+    width,
+    height,
+  )
+  const taken = props.map.placements.map(p => ({
+    x: p.x,
+    y: p.y,
+    extent: tokenExtent(tokens.get(p.tokenId)?.size ?? 1, grid),
+  }))
+  return freeSpot(start, extent, taken, grid, width, height)
 }
 
 async function place(token: Token) {
@@ -286,30 +299,51 @@ async function remove() {
         <v-sheet
           v-if="selected"
           color="surface-variant"
-          class="arcana-map-editor__selection d-flex align-center flex-wrap ga-2 px-3 py-1"
+          class="arcana-map-editor__selection d-flex align-center ga-1 ps-3 pe-1 py-1"
           rounded
           elevation="4"
           role="region"
           aria-label="Selected token"
         >
           <TokenAvatar v-if="selectedToken" :token="selectedToken" size="24" />
-          <span class="text-body-2 flex-grow-1">
+          <span class="text-body-2 flex-grow-1 text-truncate me-2">
             {{ selectedToken?.name || 'Unnamed token' }}
             <span v-if="selected.hidden" class="text-medium-emphasis">· hidden from players</span>
           </span>
-          <v-btn variant="text" size="small" :prepend-icon="selected.hidden ? mdiEye : mdiEyeOff" @click="toggleHidden">
-            {{ selected.hidden ? 'Reveal' : 'Hide' }}
-          </v-btn>
           <v-btn
-            v-if="selectedToken"
+            :icon="selected.hidden ? mdiEye : mdiEyeOff"
             variant="text"
             size="small"
+            :aria-label="selected.hidden ? 'Reveal to players' : 'Hide from players'"
+            :title="selected.hidden ? 'Reveal to players' : 'Hide from players'"
+            @click="toggleHidden"
+          />
+          <v-btn
+            v-if="selectedToken"
+            :icon="mdiPencil"
+            variant="text"
+            size="small"
+            aria-label="Edit token"
+            title="Edit token"
             :to="{ name: 'tokens', params: { campaignId: map.ownerId, recordId: selectedToken.id } }"
-          >
-            Edit token
-          </v-btn>
-          <v-btn variant="text" size="small" color="error" @click="removePlacement(selected.id)">Remove from map</v-btn>
-          <v-btn :icon="mdiClose" variant="text" size="small" aria-label="Clear selection" @click="selectedId = null" />
+          />
+          <v-btn
+            :icon="mdiMapMarkerRemove"
+            variant="text"
+            size="small"
+            color="error"
+            aria-label="Remove from map"
+            title="Remove from map"
+            @click="removePlacement(selected.id)"
+          />
+          <v-btn
+            :icon="mdiClose"
+            variant="text"
+            size="small"
+            aria-label="Clear selection"
+            title="Clear selection"
+            @click="selectedId = null"
+          />
         </v-sheet>
 
         <MapCanvas
@@ -331,7 +365,7 @@ async function remove() {
         text="Use any PNG, JPEG, WebP, GIF, AVIF or SVG image. It stays in this browser."
       >
         <template #actions>
-          <ImagePicker label="Upload map image" variant="flat" @pick="setImage" />
+          <FilePicker label="Upload map image" variant="flat" @pick="setImage" />
         </template>
       </v-empty-state>
 
@@ -351,7 +385,7 @@ async function remove() {
           @update:model-value="setLocation"
         />
         <div v-if="map.imageAssetId" class="d-flex align-center ga-2 mb-4">
-          <ImagePicker label="Replace image" :icon="mdiImageEdit" @pick="setImage" />
+          <FilePicker label="Replace image" :icon="mdiImageEdit" @pick="setImage" />
           <span class="text-caption text-medium-emphasis">{{ map.width }} × {{ map.height }} px</span>
         </div>
         <RichTextEditor v-model="form.notes" label="Notes" />

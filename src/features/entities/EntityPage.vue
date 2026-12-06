@@ -90,9 +90,18 @@ async function create(name: string) {
           v-model="role"
           mandatory
           selected-class="text-primary"
+          role="radiogroup"
           aria-label="Filter by role"
         >
-          <v-chip v-for="filter in ROLE_FILTERS" :key="filter" :value="filter" size="small" filter>
+          <v-chip
+            v-for="filter in ROLE_FILTERS"
+            :key="filter"
+            :value="filter"
+            size="small"
+            filter
+            role="radio"
+            :aria-checked="role === filter"
+          >
             {{ filter === 'all' ? 'All' : NPC_ROLE_LABELS[filter].plural }}
           </v-chip>
         </v-chip-group>
