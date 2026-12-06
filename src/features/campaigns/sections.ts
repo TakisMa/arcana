@@ -2,6 +2,8 @@ import type { Component } from 'vue'
 import {
   mdiAccountGroup,
   mdiCalendarText,
+  mdiChessPawn,
+  mdiMap,
   mdiDramaMasks,
   mdiMapMarker,
   mdiShieldCrown,
@@ -84,5 +86,23 @@ export const CAMPAIGN_SECTIONS: CampaignSection[] = [
     hasRecords: true,
     kind: 'locations',
     description: 'Realms, cities, dungeons and taverns.',
+  },
+  {
+    key: 'maps',
+    title: 'Maps',
+    icon: mdiMap,
+    component: () => import('@/features/maps/MapsPage.vue'),
+    hasRecords: true,
+    kind: 'maps',
+    description: 'Battle maps with a grid and tokens you can move.',
+  },
+  {
+    key: 'tokens',
+    title: 'Tokens',
+    icon: mdiChessPawn,
+    component: () => import('@/features/tokens/TokensPage.vue'),
+    hasRecords: true,
+    kind: 'tokens',
+    description: 'Pieces for players, NPCs and monsters.',
   },
 ]
