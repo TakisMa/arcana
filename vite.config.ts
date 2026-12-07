@@ -9,6 +9,6 @@ export default defineConfig({
   plugins: [vue(), vuetify({ autoImport: true })],
   base: './',
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-  server: { host: '127.0.0.1', port: 4173, strictPort: true },
-  preview: { host: '127.0.0.1', port: 4173, strictPort: true },
+  server: { host: '127.0.0.1', port: 4173 },
+  preview: { host: '127.0.0.1', port: 4173 },
 })
