@@ -1,0 +1,11 @@
+# Read by PyCharm and Prettier.
+root = true
+
+[*.{vue,ts,js,mjs,cjs,html,css}]
+indent_style = tab
+indent_size = 4
+tab_width = 4
+
+[*.{json,md,yml,yaml}]
+indent_style = space
+indent_size = 2

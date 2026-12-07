@@ -3,5 +3,14 @@
   "singleQuote": true,
   "arrowParens": "avoid",
   "printWidth": 120,
-  "endOfLine": "auto"
+  "endOfLine": "auto",
+  "useTabs": true,
+  "tabWidth": 4,
+  "bracketSpacing": false,
+  "overrides": [
+    {
+      "files": ["*.json", "*.md", "*.yml", "*.yaml"],
+      "options": { "useTabs": false, "tabWidth": 2, "bracketSpacing": true }
+    }
+  ]
 }
