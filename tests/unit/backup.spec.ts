@@ -123,6 +123,23 @@ describe('backup', () => {
     expect(bundle!.records.sessions).toEqual([])
   })
 
+  it('gives version 1 sessions a status from their play date', () => {
+    const backup = readBackup({
+      format: 'arcana-backup',
+      formatVersion: 1,
+      campaigns: [
+        {
+          campaign: { id: 'c1', name: 'Old' },
+          records: { sessions: [{ id: 's1', playedOn: '2026-03-14' }, { id: 's2' }] },
+        },
+      ],
+    })
+    expect(backup.campaigns[0]!.records.sessions).toMatchObject([
+      { id: 's1', status: 'completed', isZero: false },
+      { id: 's2', status: 'draft', isZero: false },
+    ])
+  })
+
   it('drops references to records the file does not contain when copying', () => {
     const backup = readBackup({
       format: 'arcana-backup',

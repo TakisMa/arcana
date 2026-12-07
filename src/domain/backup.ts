@@ -1,9 +1,10 @@
 import { createCampaign, createOwned } from './factories'
 import { newId } from './ids'
+import { legacySessionFields } from './sessions'
 import { OWNED_KINDS, type Asset, type Campaign, type Id, type OwnedKind, type OwnedRecordByKind } from './types'
 
 /** Version of the backup file layout. Raise it when the layout changes, and keep reading every older version. */
-export const BACKUP_FORMAT_VERSION = 1
+export const BACKUP_FORMAT_VERSION = 2
 export const BACKUP_FORMAT = 'arcana-backup'
 
 /** An image in a backup: the asset row with its bytes as base64 instead of a Blob. */
@@ -74,7 +75,9 @@ export function readBackup(json: unknown): BackupFile {
       ;(records[kind] as unknown[]) = rows.map(row => {
         if (!isObject(row) || !isId(row.id)) throw new BackupError(`The ${kind} of “${campaign.name}” are damaged.`)
         const base = createOwned(kind, campaign.id)
-        return { ...base, ...row, ownerId: campaign.id }
+        // Version 1 sessions have no status or Session Zero flag.
+        const legacy = kind === 'sessions' && version < 2 ? legacySessionFields(row) : {}
+        return { ...base, ...legacy, ...row, ownerId: campaign.id }
       })
     }
 

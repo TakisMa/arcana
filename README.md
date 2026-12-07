@@ -17,8 +17,10 @@ Open http://127.0.0.1:4173. See [CLAUDE.md](CLAUDE.md) for all commands and the 
 ## Features
 
 - **Campaigns** with a description, and an overview counting everything in them.
-- **Sessions** numbered by their order (reorder to renumber), each with a title, date played, description, plot,
-  summary and general notes in a Markdown rich-text editor.
+- **Sessions**: opening a campaign shows its session selection, with the next session to prepare, search and a status
+  filter. A new campaign starts with Session Zero, which is completed before Session 1 is created. Sessions are
+  numbered by their order (reorder to renumber), each with a title, status (draft, ready or completed), date played,
+  description, plot, summary and general notes in a Markdown rich-text editor.
 - **Players, NPCs, organizations and locations.** NPCs are antagonists, allies or neutral; locations nest inside each
   other. Any of them can be connected with a described relationship, shown from both ends (for players: player
   connections and NPC connections).
