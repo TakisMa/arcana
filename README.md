@@ -11,8 +11,8 @@ npm ci
 npm run dev
 ```
 
-The app is written in JavaScript with Vue single-file components. Open http://127.0.0.1:4173. See [CLAUDE.md](CLAUDE.md) for all commands and the architecture, and
-[AGENTS.md](AGENTS.md) for product and UI rules.
+Open http://127.0.0.1:4173. The app is written in JavaScript with Vue single-file components. See
+[CLAUDE.md](CLAUDE.md) for all commands and the architecture, and [AGENTS.md](AGENTS.md) for product and UI rules.
 
 ## Features
 
