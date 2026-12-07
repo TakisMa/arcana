@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:4173. See [CLAUDE.md](CLAUDE.md) for all commands and the architecture, and
+The app is written in JavaScript with Vue single-file components. Open http://127.0.0.1:4173. See [CLAUDE.md](CLAUDE.md) for all commands and the architecture, and
 [AGENTS.md](AGENTS.md) for product and UI rules.
 
 ## Features
@@ -36,18 +36,16 @@ Everything autosaves and works offline. Deletes ask first and clean up what depe
 
 A backup is one JSON file: `{ format: "arcana-backup", formatVersion, exportedAt, campaigns: [...] }`, where each
 campaign carries its records by kind and its images as base64. `formatVersion` is raised whenever the layout changes,
-and every older version keeps importing (`src/domain/backup.ts`).
+and every older version keeps importing (`src/domain/backup.js`).
 
 ## Dependencies
 
 Runtime and tooling follow the original ARCANA project: Vue 3, Vuetify 3, Pinia, TipTap, `@mdi/js`, Vite, Vitest,
 Vue Test Utils, Playwright, ESLint and Prettier. Packages added for this app:
 
-| Package                                                 | Why                                                                                                                        | Alternatives considered                              |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `typescript`, `vue-tsc`, `@vue/tsconfig`, `@types/node` | Typed domain model; `vue-tsc` type-checks `.vue` templates                                                                 | JSDoc `@ts-check` (weaker in single-file components) |
-| `typescript-eslint`                                     | Lints TypeScript in the ESLint flat config                                                                                 | none                                                 |
-| `vue-router`                                            | Nested routes (campaign, section, record); hash history works on any static host and offline                               | hand-rolled routing                                  |
-| `dexie`                                                 | IndexedDB with typed tables, indexes, transactions for cascade deletes and versioned schema upgrades                       | a hand-written IndexedDB wrapper                     |
-| `fake-indexeddb` (dev)                                  | Runs the real Dexie schema and upgrades in unit tests                                                                      | mocking Dexie                                        |
-| `vite-plugin-vuetify` (dev)                             | Imports only the Vuetify components and styles in use: an empty app went from 630 kB JS / 520 kB CSS to a fraction of that | importing all components; registering each by hand   |
+| Package                     | Why                                                                                                                        | Alternatives considered                            |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `vue-router`                | Nested routes (campaign, section, record); hash history works on any static host and offline                               | hand-rolled routing                                |
+| `dexie`                     | IndexedDB with typed tables, indexes, transactions for cascade deletes and versioned schema upgrades                       | a hand-written IndexedDB wrapper                   |
+| `fake-indexeddb` (dev)      | Runs the real Dexie schema and upgrades in unit tests                                                                      | mocking Dexie                                      |
+| `vite-plugin-vuetify` (dev) | Imports only the Vuetify components and styles in use: an empty app went from 630 kB JS / 520 kB CSS to a fraction of that | importing all components; registering each by hand |

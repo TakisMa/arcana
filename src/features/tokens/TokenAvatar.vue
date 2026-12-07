@@ -1,10 +1,10 @@
-<script setup lang="ts">
+<script setup>
 import {computed, toRef} from 'vue'
 import {useAssetUrl} from '@/composables/useAssetUrl'
-import {isLightColor, tokenInitial, type TokenView} from '@/domain/tokens'
+import {isLightColor, tokenInitial} from '@/domain/tokens'
 
 /** A round token: its image, or its color with the first letter of its name. */
-const props = withDefaults(defineProps<{token: TokenView; size?: number | string}>(), {size: 32})
+const props = defineProps({token: {type: Object, required: true}, size: {type: [Number, String], default: 32}})
 const url = useAssetUrl(toRef(() => props.token.imageAssetId))
 const light = computed(() => isLightColor(props.token.color))
 </script>

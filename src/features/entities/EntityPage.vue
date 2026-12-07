@@ -1,64 +1,64 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {mdiMagnify, mdiPlus} from '@mdi/js'
 import MasterDetail from '@/components/MasterDetail.vue'
 import NameDialog from '@/components/NameDialog.vue'
 import {matchesQuery} from '@/domain/search'
-import type {Location, Npc, NpcRole, Player} from '@/domain/types'
+
 import {useLocationsStore} from '@/stores/records'
 import {ownedStores} from '@/stores/workspace'
 import EntityEditor from './EntityEditor.vue'
-import {ENTITY_CONFIGS, ROLE_FILTERS, type EntityKind, type EntityRecord, type EntityStore} from './entityConfigs'
+import {ENTITY_CONFIGS, ROLE_FILTERS} from './entityConfigs'
 import {ENTITY_LABELS, NPC_ROLE_LABELS} from './labels'
 
 /** The list-and-record page shared by players, NPCs, organizations and locations. */
-const props = defineProps<{entityKind: EntityKind}>()
+const props = defineProps({entityKind: {type: String, required: true}})
 const config = ENTITY_CONFIGS[props.entityKind]
 const labels = ENTITY_LABELS[config.type]
-const store = ownedStores()[config.kind] as unknown as EntityStore
+const store = ownedStores()[config.kind]
 const locations = useLocationsStore()
 const route = useRoute()
 const router = useRouter()
 
-const campaignId = computed(() => route.params.campaignId as string)
-const selected = computed(() => store.get(route.params.recordId as string | undefined))
+const campaignId = computed(() => route.params.campaignId)
+const selected = computed(() => store.get(route.params.recordId))
 
 const search = ref('')
-const role = ref<NpcRole | 'all'>('all')
+const role = ref('all')
 const records = computed(() =>
 	store.list.filter(
 		record =>
 			matchesQuery(record.name, search.value) &&
-			(config.kind !== 'npcs' || role.value === 'all' || (record as Npc).role === role.value),
+			(config.kind !== 'npcs' || role.value === 'all' || record.role === role.value),
 	),
 )
 
-function subtitle(record: EntityRecord): string {
+function subtitle(record) {
 	switch (config.kind) {
 		case 'players': {
-			const player = record as Player
+			const player = record
 			return [player.playerName && `Played by ${player.playerName}`, player.summary].filter(Boolean).join(' · ')
 		}
 		case 'npcs':
-			return (record as Npc).summary || NPC_ROLE_LABELS[(record as Npc).role].title
+			return record.summary || NPC_ROLE_LABELS[record.role].title
 		case 'locations': {
-			const location = record as Location
+			const location = record
 			return [location.kind, locations.get(location.parentId)?.name].filter(Boolean).join(' · ')
 		}
 		default:
-			return (record as {summary: string}).summary
+			return record.summary
 	}
 }
 
-function avatar(record: EntityRecord) {
+function avatar(record) {
 	if (config.kind !== 'npcs') return {icon: labels.icon, color: 'primary'}
-	const view = NPC_ROLE_LABELS[(record as Npc).role]
+	const view = NPC_ROLE_LABELS[record.role]
 	return {icon: view.icon, color: view.color}
 }
 
 const creating = ref(false)
-async function create(name: string) {
+async function create(name) {
 	// A new NPC takes the role being filtered on, so "Allies" → "New NPC" makes an ally.
 	const preset = config.kind === 'npcs' && role.value !== 'all' ? {role: role.value} : {}
 	const record = await store.create({name, ...preset})

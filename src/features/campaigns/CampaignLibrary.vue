@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {
@@ -16,7 +16,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import NameDialog from '@/components/NameDialog.vue'
 import {downloadBlob} from '@/composables/download'
 import {formatDate} from '@/composables/format'
-import type {Campaign} from '@/domain/types'
+
 import {excerpt} from '@/domain/text'
 import {useCampaignsStore} from '@/stores/campaigns'
 import {useUiStore} from '@/stores/ui'
@@ -25,18 +25,16 @@ const campaigns = useCampaignsStore()
 const ui = useUiStore()
 const router = useRouter()
 
-const latest = computed(() =>
-	campaigns.list.reduce<Campaign | null>((a, c) => (!a || c.updatedAt > a.updatedAt ? c : a), null),
-)
-const libraryList = ref<HTMLElement>()
-const importInput = ref<HTMLInputElement>()
+const latest = computed(() => campaigns.list.reduce((a, c) => (!a || c.updatedAt > a.updatedAt ? c : a), null))
+const libraryList = ref()
+const importInput = ref()
 
 function openLibrary() {
 	libraryList.value?.scrollIntoView({behavior: 'smooth'})
 }
 
-function pickBackup(event: Event) {
-	const target = event.target as HTMLInputElement
+function pickBackup(event) {
+	const target = event.target
 	const file = target.files?.[0]
 	target.value = ''
 	if (file) void importBackup(file)
@@ -44,9 +42,9 @@ function pickBackup(event: Event) {
 
 const creating = ref(false)
 const newDescription = ref('')
-const renaming = ref<Campaign | null>(null)
+const renaming = ref(null)
 const renameOpen = ref(false)
-const deleting = ref<Campaign | null>(null)
+const deleting = ref(null)
 const deleteOpen = ref(false)
 
 function startCreate() {
@@ -54,26 +52,26 @@ function startCreate() {
 	creating.value = true
 }
 
-async function create(name: string) {
+async function create(name) {
 	const campaign = await campaigns.create({name, description: newDescription.value.trim()})
 	await router.push({name: 'sessions', params: {campaignId: campaign.id}})
 }
 
-function startRename(campaign: Campaign) {
+function startRename(campaign) {
 	renaming.value = campaign
 	renameOpen.value = true
 }
 
-async function rename(name: string) {
+async function rename(name) {
 	if (renaming.value) await campaigns.update(renaming.value.id, {name})
 }
 
-function startDelete(campaign: Campaign) {
+function startDelete(campaign) {
 	deleting.value = campaign
 	deleteOpen.value = true
 }
 
-async function exportBackup(campaign?: Campaign) {
+async function exportBackup(campaign) {
 	try {
 		const {blob, name} = await campaigns.exportBackup(campaign ? [campaign.id] : undefined)
 		downloadBlob(blob, name)
@@ -84,7 +82,7 @@ async function exportBackup(campaign?: Campaign) {
 
 const importing = ref(false)
 
-async function importBackup(file: File) {
+async function importBackup(file) {
 	importing.value = true
 	try {
 		const {campaignIds, copies} = await campaigns.importBackup(file)

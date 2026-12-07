@@ -1,18 +1,22 @@
-<script setup lang="ts">
+<script setup>
 import {ref} from 'vue'
 
 defineOptions({inheritAttrs: false})
 
 /** A button that opens the file chooser for one file (an image unless `accept` says otherwise). */
-withDefaults(
-	defineProps<{label: string; icon?: string; variant?: 'tonal' | 'flat' | 'text'; accept?: string; size?: string}>(),
-	{icon: undefined, variant: 'tonal', accept: 'image/*', size: 'small'},
-)
-const emit = defineEmits<{pick: [file: File]}>()
-const input = ref<HTMLInputElement>()
+defineProps({
+	label: {type: String, required: true},
+	icon: {type: String, default: undefined},
+	/** 'tonal', 'flat' or 'text'. */
+	variant: {type: String, default: 'tonal'},
+	accept: {type: String, default: 'image/*'},
+	size: {type: String, default: 'small'},
+})
+const emit = defineEmits(['pick'])
+const input = ref()
 
-function picked(event: Event) {
-	const target = event.target as HTMLInputElement
+function picked(event) {
+	const target = event.target
 	const file = target.files?.[0]
 	target.value = ''
 	if (file) emit('pick', file)

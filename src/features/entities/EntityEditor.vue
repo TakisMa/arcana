@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref, toRef} from 'vue'
 import {useRouter} from 'vue-router'
 import {mdiArrowLeft, mdiChevronRight, mdiDelete} from '@mdi/js'
@@ -8,16 +8,16 @@ import SaveStatus from '@/components/SaveStatus.vue'
 import {useAutosave} from '@/composables/useAutosave'
 import {touches} from '@/domain/links'
 import {ancestry, possibleParents} from '@/domain/locations'
-import {NPC_ROLES, type Location} from '@/domain/types'
+import {NPC_ROLES} from '@/domain/types'
 import {requiredName} from '@/domain/validation'
 import {useLinksStore, useLocationsStore} from '@/stores/records'
 import {ownedStores, useWorkspaceStore} from '@/stores/workspace'
 import ConnectionsPanel from './ConnectionsPanel.vue'
-import type {EntityConfig, EntityRecord, EntityStore} from './entityConfigs'
+
 import {ENTITY_LABELS, NPC_ROLE_LABELS} from './labels'
 
-const props = defineProps<{config: EntityConfig; record: EntityRecord}>()
-const store = ownedStores()[props.config.kind] as unknown as EntityStore
+const props = defineProps({config: {type: Object, required: true}, record: {type: Object, required: true}})
+const store = ownedStores()[props.config.kind]
 const workspace = useWorkspaceStore()
 const locations = useLocationsStore()
 const links = useLinksStore()
@@ -27,15 +27,15 @@ const record = toRef(props, 'record')
 const labels = computed(() => ENTITY_LABELS[props.config.type])
 const self = computed(() => ({type: props.config.type, id: props.record.id}))
 
-const fieldKeys = ['name', ...props.config.fields.map(field => field.key)] as (keyof EntityRecord)[]
+const fieldKeys = ['name', ...props.config.fields.map(field => field.key)]
 const {form: rawForm, status} = useAutosave(record, fieldKeys, (id, patch) => {
 	// A blank name is never saved; the field shows why.
-	const {name, ...rest} = patch as Record<string, unknown>
-	const valid = name === undefined || requiredName(name as string) === true
-	const next = valid && name !== undefined ? {...rest, name: (name as string).trim()} : rest
+	const {name, ...rest} = patch
+	const valid = name === undefined || requiredName(name) === true
+	const next = valid && name !== undefined ? {...rest, name: name.trim()} : rest
 	return Object.keys(next).length ? store.update(id, next) : Promise.resolve()
 })
-const form = rawForm as Record<string, string | null>
+const form = rawForm
 
 const shortFields = computed(() => props.config.fields.filter(field => field.type !== 'markdown'))
 const textFields = computed(() => props.config.fields.filter(field => field.type === 'markdown'))
@@ -45,7 +45,7 @@ const parentItems = computed(() =>
 	possibleParents(locations.list, props.record.id).map(location => ({title: location.name, value: location.id})),
 )
 const path = computed(() => (props.config.kind === 'locations' ? ancestry(locations.list, props.record.id) : []))
-const placesWithin = computed<Location[]>(() =>
+const placesWithin = computed(() =>
 	props.config.kind === 'locations' ? locations.list.filter(location => location.parentId === props.record.id) : [],
 )
 
@@ -58,7 +58,7 @@ async function remove() {
 	await router.replace({name: props.config.kind, params: {campaignId: ownerId}})
 }
 
-function locationRoute(id: string) {
+function locationRoute(id) {
 	return {name: 'locations', params: {campaignId: props.record.ownerId, recordId: id}}
 }
 </script>
@@ -112,8 +112,8 @@ function locationRoute(id: string) {
 							<template #selection="{item}">
 								<span class="d-inline-flex align-center ga-2">
 									<v-icon
-										:icon="NPC_ROLE_LABELS[item.value as keyof typeof NPC_ROLE_LABELS].icon"
-										:color="NPC_ROLE_LABELS[item.value as keyof typeof NPC_ROLE_LABELS].color"
+										:icon="NPC_ROLE_LABELS[item.value].icon"
+										:color="NPC_ROLE_LABELS[item.value].color"
 										size="small"
 									/>
 									{{ item.title }}
@@ -153,7 +153,7 @@ function locationRoute(id: string) {
 					<RichTextEditor
 						v-for="field in textFields"
 						:key="field.key"
-						:model-value="(form[field.key] as string) ?? ''"
+						:model-value="form[field.key] ?? ''"
 						:label="field.label"
 						:hint="'hint' in field ? field.hint : undefined"
 						@update:model-value="form[field.key] = $event"

@@ -19,7 +19,7 @@ people and by agents. Engineering rules (architecture, tests, git) are in [CLAUD
 ## UI component standards
 
 - Use Vuetify components for all UI. Prefer a native Vuetify component over a custom HTML control whenever one fits.
-- Keep one centralized Vuetify theme (`src/plugins/vuetify.ts`). Don't hard-code colors in components; use theme
+- Keep one centralized Vuetify theme (`src/plugins/vuetify.js`). Don't hard-code colors in components; use theme
   colors and CSS variables.
 - Use Material Design Icons from `@mdi/js` through Vuetify's `mdi-svg` icon set.
 - Preserve accessibility (labels, focus order, keyboard use, contrast), responsive layouts and offline use.

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref, toRef} from 'vue'
 import {useRouter} from 'vue-router'
 import {useTheme} from 'vuetify'
@@ -8,7 +8,7 @@ import SaveStatus from '@/components/SaveStatus.vue'
 import {useAutosave} from '@/composables/useAutosave'
 import {useEntities} from '@/composables/useEntities'
 import {CREATURE_SIZES, mapsUsingToken} from '@/domain/tokens'
-import type {EntityRef, EntityType, Token} from '@/domain/types'
+
 import {requiredName} from '@/domain/validation'
 import {ENTITY_LABELS} from '@/features/entities/labels'
 import {useMapsStore, useTokensStore} from '@/stores/records'
@@ -17,7 +17,7 @@ import {useWorkspaceStore} from '@/stores/workspace'
 import FilePicker from '@/components/FilePicker.vue'
 import TokenAvatar from './TokenAvatar.vue'
 
-const props = defineProps<{token: Token}>()
+const props = defineProps({token: {type: Object, required: true}})
 const tokens = useTokensStore()
 const maps = useMapsStore()
 const workspace = useWorkspaceStore()
@@ -42,10 +42,10 @@ const swatches = computed(() => {
 		[colors.primary, colors.secondary],
 		[colors.antagonist, colors.ally],
 		[colors.info, colors.neutral],
-	].filter((pair): pair is string[] => pair.every(Boolean))
+	].filter(pair => pair.every(Boolean))
 })
 
-const linkTypes: EntityType[] = ['player', 'npc']
+const linkTypes = ['player', 'npc']
 const linkItems = computed(() =>
 	linkTypes.flatMap(type =>
 		entities.list(type).map(entity => ({
@@ -59,7 +59,7 @@ const linked = computed({
 	get: () => (props.token.linkedRef ? `${props.token.linkedRef.type}:${props.token.linkedRef.id}` : null),
 	set: value => {
 		const [type, id] = value ? value.split(':') : []
-		const linkedRef: EntityRef | null = type && id ? {type: type as EntityType, id} : null
+		const linkedRef = type && id ? {type: type, id} : null
 		void tokens.update(props.token.id, {linkedRef})
 	},
 })
@@ -67,7 +67,7 @@ const linked = computed({
 const usedOn = computed(() => mapsUsingToken(props.token.id, maps.list))
 const placements = computed(() => usedOn.value.reduce((sum, entry) => sum + entry.count, 0))
 
-async function setImage(file: File | null) {
+async function setImage(file) {
 	try {
 		await tokens.setImage(props.token.id, file)
 	} catch (error) {

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {ref, watch} from 'vue'
 import {normalizeName, requiredName} from '@/domain/validation'
 
@@ -6,9 +6,14 @@ import {normalizeName, requiredName} from '@/domain/validation'
  * Asks for a name, the only required input for any new record. Extra optional fields go in the default slot.
  * Emits the trimmed name.
  */
-const props = defineProps<{title: string; label?: string; submitText?: string; initial?: string}>()
-const open = defineModel<boolean>({required: true})
-const emit = defineEmits<{submit: [name: string]}>()
+const props = defineProps({
+	title: {type: String, required: true},
+	label: {type: String, default: undefined},
+	submitText: {type: String, default: undefined},
+	initial: {type: String, default: undefined},
+})
+const open = defineModel({type: Boolean, required: true})
+const emit = defineEmits(['submit'])
 
 const name = ref('')
 const valid = ref(false)

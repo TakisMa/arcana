@@ -1,9 +1,8 @@
-<script setup lang="ts">
+<script setup>
 import {computed} from 'vue'
 import {mdiAlertCircle, mdiCloudCheck} from '@mdi/js'
-import type {SaveStatus} from '@/composables/useAutosave'
 
-const props = defineProps<{status: SaveStatus}>()
+const props = defineProps({status: {type: String, required: true}})
 
 const view = computed(() => {
 	switch (props.status) {

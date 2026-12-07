@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed} from 'vue'
 import {useRoute} from 'vue-router'
 import RichTextEditor from '@/components/RichTextEditor.vue'
@@ -12,13 +12,13 @@ import {CAMPAIGN_SECTIONS} from './sections'
 const route = useRoute()
 const campaigns = useCampaignsStore()
 const stores = ownedStores()
-const campaignId = computed(() => route.params.campaignId as string)
+const campaignId = computed(() => route.params.campaignId)
 const campaign = computed(() => campaigns.get(campaignId.value))
 
 const sectionCards = computed(() =>
 	CAMPAIGN_SECTIONS.filter(section => section.kind).map(section => ({
 		...section,
-		count: stores[section.kind!].list.length,
+		count: stores[section.kind].list.length,
 	})),
 )
 

@@ -1,7 +1,7 @@
 # Read by PyCharm and Prettier.
 root = true
 
-[*.{vue,ts,js,mjs,cjs,html,css}]
+[*.{vue,js,mjs,cjs,html,css}]
 indent_style = tab
 indent_size = 4
 tab_width = 4

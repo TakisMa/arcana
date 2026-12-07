@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, onMounted} from 'vue'
 import {useRoute} from 'vue-router'
 import {mdiDiceD20} from '@mdi/js'
@@ -9,7 +9,7 @@ const campaigns = useCampaignsStore()
 const ui = useUiStore()
 const route = useRoute()
 
-const campaign = computed(() => campaigns.get(route.params.campaignId as string | undefined))
+const campaign = computed(() => campaigns.get(route.params.campaignId))
 
 onMounted(() => {
 	if (!campaigns.loaded) void campaigns.load()
