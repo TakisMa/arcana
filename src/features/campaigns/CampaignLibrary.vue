@@ -56,7 +56,7 @@ function startCreate() {
 
 async function create(name: string) {
 	const campaign = await campaigns.create({name, description: newDescription.value.trim()})
-	await router.push({name: 'overview', params: {campaignId: campaign.id}})
+	await router.push({name: 'sessions', params: {campaignId: campaign.id}})
 }
 
 function startRename(campaign: Campaign) {
@@ -90,7 +90,9 @@ async function importBackup(file: File) {
 		const {campaignIds, copies} = await campaigns.importBackup(file)
 		const count = campaignIds.length
 		const what = count === 1 ? `“${campaigns.get(campaignIds[0])?.name}”` : `${count} campaigns`
-		const copied = copies ? ` ${copies === 1 ? 'One was' : `${copies} were`} already here, so a copy was added.` : ''
+		const copied = copies
+			? ` ${copies === 1 ? 'One was' : `${copies} were`} already here, so a copy was added.`
+			: ''
 		ui.notify(count ? `Imported ${what}.${copied}` : 'This backup has no campaigns.', count ? 'success' : 'info')
 	} catch (error) {
 		ui.notify(error instanceof Error ? error.message : 'The backup could not be imported.', 'error')
@@ -117,9 +119,9 @@ async function remove() {
 					Build a world, prepare the next chapter, and keep every thread within reach.
 				</p>
 			</header>
-			<v-divider class="mb-6"/>
+			<v-divider class="mb-6" />
 
-			<v-skeleton-loader v-if="!campaigns.loaded" type="article"/>
+			<v-skeleton-loader v-if="!campaigns.loaded" type="article" />
 
 			<template v-else>
 				<v-card v-if="latest" class="latest mb-8" variant="tonal" rounded="lg">
@@ -131,7 +133,7 @@ async function remove() {
 						</v-card-subtitle>
 						<template #append>
 							<v-btn
-								:to="{ name: 'overview', params: { campaignId: latest.id } }"
+								:to="{name: 'sessions', params: {campaignId: latest.id}}"
 								color="primary"
 								variant="flat"
 								:append-icon="mdiArrowRight"
@@ -147,26 +149,37 @@ async function remove() {
 					<span class="text-caption text-medium-emphasis">{{ campaigns.list.length }} local campaign(s)</span>
 				</div>
 				<div class="arcana-cards mb-4" style="--arcana-card-min: 240px">
-					<v-card class="action h-100" role="button" border :disabled="!campaigns.list.length"
-						@click="openLibrary">
+					<v-card
+						class="action h-100"
+						role="button"
+						border
+						:disabled="!campaigns.list.length"
+						@click="openLibrary"
+					>
 						<v-card-item>
-							<v-icon :icon="mdiFolderOpenOutline" color="primary" size="small" class="mb-2"/>
+							<v-icon :icon="mdiFolderOpenOutline" color="primary" size="small" class="mb-2" />
 							<v-card-title class="arcana-heading text-h6">Open Campaign</v-card-title>
 							<v-card-subtitle class="text-wrap">Browse your local campaign library.</v-card-subtitle>
 						</v-card-item>
 					</v-card>
 					<v-card class="action h-100" role="button" border @click="startCreate">
 						<v-card-item>
-							<v-icon :icon="mdiPlus" color="primary" size="small" class="mb-2"/>
+							<v-icon :icon="mdiPlus" color="primary" size="small" class="mb-2" />
 							<v-card-title class="arcana-heading text-h6">New Campaign</v-card-title>
-							<v-card-subtitle class="text-wrap">Establish a new world and its foundation.
+							<v-card-subtitle class="text-wrap"
+								>Establish a new world and its foundation.
 							</v-card-subtitle>
 						</v-card-item>
 					</v-card>
-					<v-card class="action h-100" role="button" border :disabled="importing"
-						@click="importInput?.click()">
+					<v-card
+						class="action h-100"
+						role="button"
+						border
+						:disabled="importing"
+						@click="importInput?.click()"
+					>
 						<v-card-item>
-							<v-icon :icon="mdiTrayArrowDown" color="primary" size="small" class="mb-2"/>
+							<v-icon :icon="mdiTrayArrowDown" color="primary" size="small" class="mb-2" />
 							<v-card-title class="arcana-heading text-h6">Import Campaign</v-card-title>
 							<v-card-subtitle class="text-wrap">Restore campaigns from a backup file.</v-card-subtitle>
 						</v-card-item>
@@ -196,12 +209,16 @@ async function remove() {
 						</v-btn>
 					</div>
 					<div class="arcana-cards">
-						<v-card v-for="campaign in campaigns.list" :key="campaign.id" class="h-100 d-flex flex-column"
-							border>
+						<v-card
+							v-for="campaign in campaigns.list"
+							:key="campaign.id"
+							class="h-100 d-flex flex-column"
+							border
+						>
 							<v-card-item>
 								<v-card-title class="arcana-heading">
 									<router-link
-										:to="{ name: 'overview', params: { campaignId: campaign.id } }"
+										:to="{name: 'sessions', params: {campaignId: campaign.id}}"
 										class="text-high-emphasis text-decoration-none"
 									>
 										{{ campaign.name }}
@@ -210,7 +227,7 @@ async function remove() {
 								<v-card-subtitle>Updated {{ formatDate(campaign.updatedAt) }}</v-card-subtitle>
 								<template #append>
 									<v-menu>
-										<template #activator="{ props }">
+										<template #activator="{props}">
 											<v-btn
 												v-bind="props"
 												:icon="mdiDotsVertical"
@@ -220,10 +237,16 @@ async function remove() {
 											/>
 										</template>
 										<v-list density="compact">
-											<v-list-item :prepend-icon="mdiPencil" title="Rename"
-												@click="startRename(campaign)"/>
-											<v-list-item :prepend-icon="mdiDownload" title="Export backup"
-												@click="exportBackup(campaign)"/>
+											<v-list-item
+												:prepend-icon="mdiPencil"
+												title="Rename"
+												@click="startRename(campaign)"
+											/>
+											<v-list-item
+												:prepend-icon="mdiDownload"
+												title="Export backup"
+												@click="exportBackup(campaign)"
+											/>
 											<v-list-item
 												:prepend-icon="mdiDelete"
 												title="Delete"
@@ -238,8 +261,11 @@ async function remove() {
 								{{ excerpt(campaign.description) || 'No description yet.' }}
 							</v-card-text>
 							<v-card-actions>
-								<v-btn :to="{ name: 'overview', params: { campaignId: campaign.id } }" color="primary"
-									variant="tonal">
+								<v-btn
+									:to="{name: 'sessions', params: {campaignId: campaign.id}}"
+									color="primary"
+									variant="tonal"
+								>
 									Open
 								</v-btn>
 							</v-card-actions>

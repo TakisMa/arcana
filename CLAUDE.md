@@ -13,7 +13,7 @@ Run from the repository root. Node `^20.19.0 || >=22.12.0`.
 | `npm run check`     | Lint, format check, type check and unit tests: run before every commit                                 |
 | `npm run test:unit` | Vitest (jsdom, `fake-indexeddb`) for `tests/unit/**/*.spec.ts`                                         |
 | `npm run test:e2e`  | Playwright against the production build; set `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium |
-| `npm run format`    | Prettier: no semicolons, single quotes, width 120                                                      |
+| `npm run format`    | Prettier: tabs, no semicolons, single quotes, width 120                                                |
 
 `npm run check` and `npm run build` must both pass before a change is committed.
 

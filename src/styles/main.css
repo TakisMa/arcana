@@ -1,56 +1,56 @@
 /* Global styles kept to a minimum: Vuetify and the theme do the rest. Fonts are system fonts, so nothing loads from
    the network. */
 :root {
-  --arcana-heading-font: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
+	--arcana-heading-font: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, serif;
 }
 
 .arcana-heading {
-  font-family: var(--arcana-heading-font);
-  letter-spacing: 0.01em;
+	font-family: var(--arcana-heading-font);
+	letter-spacing: 0.01em;
 }
 
 /* Layout helpers: Vuetify has no grid utilities. Breakpoints match Vuetify's (sm 600px, md 960px, lg 1280px). */
 
 /* Responsive card grid. Set --arcana-card-min on the element for a different minimum card width. */
 .arcana-cards {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--arcana-card-min, 260px), 100%), 1fr));
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fill, minmax(min(var(--arcana-card-min, 260px), 100%), 1fr));
 }
 
 /* 12-column form grid. Children span all 12 columns on small screens, then --arcana-span columns from sm up.
    Fields keep their own bottom spacing, so only the column gap is set. */
 .arcana-form-grid {
-  display: grid;
-  column-gap: 16px;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+	display: grid;
+	column-gap: 16px;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
 }
 
 .arcana-form-grid > * {
-  grid-column: span 12;
+	grid-column: span 12;
 }
 
 @media (min-width: 600px) {
-  .arcana-form-grid > * {
-    grid-column: span var(--arcana-span, 12);
-  }
+	.arcana-form-grid > * {
+		grid-column: span var(--arcana-span, 12);
+	}
 }
 
 /* Two panes (7:5): stacked on small screens, side by side from lg (or from md with --md). */
 .arcana-split {
-  display: grid;
-  gap: 24px;
-  grid-template-columns: minmax(0, 1fr);
+	display: grid;
+	gap: 24px;
+	grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 1280px) {
-  .arcana-split {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
+	.arcana-split {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
 }
 
 @media (min-width: 960px) and (max-width: 1279.98px) {
-  .arcana-split--md {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
+	.arcana-split--md {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	}
 }
