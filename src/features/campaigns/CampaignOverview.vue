@@ -39,24 +39,28 @@ const { form, status } = useAutosave(campaign, ['name', 'description'], (id, pat
       <SaveStatus :status="status" />
     </div>
 
-    <v-row class="mb-2">
-      <v-col v-for="card in sectionCards" :key="card.key" cols="6" sm="4" lg="3">
-        <v-card :to="{ name: card.key, params: { campaignId } }" border class="h-100">
-          <v-card-item>
-            <template #prepend>
-              <v-icon :icon="card.icon" color="primary" />
-            </template>
-            <v-card-title class="text-body-1">{{ card.title }}</v-card-title>
-            <template #append>
-              <span class="text-h5 font-weight-bold" :aria-label="`${card.count} ${card.title.toLowerCase()}`">
-                {{ card.count }}
-              </span>
-            </template>
-          </v-card-item>
-          <v-card-text class="text-caption text-medium-emphasis">{{ card.description }}</v-card-text>
-        </v-card>
-      </v-col>
-    </v-row>
+    <div class="arcana-cards mb-6" style="--arcana-card-min: 160px">
+      <v-card
+        v-for="card in sectionCards"
+        :key="card.key"
+        :to="{ name: card.key, params: { campaignId } }"
+        border
+        class="h-100"
+      >
+        <v-card-item>
+          <template #prepend>
+            <v-icon :icon="card.icon" color="primary" />
+          </template>
+          <v-card-title class="text-body-1">{{ card.title }}</v-card-title>
+          <template #append>
+            <span class="text-h5 font-weight-bold" :aria-label="`${card.count} ${card.title.toLowerCase()}`">
+              {{ card.count }}
+            </span>
+          </template>
+        </v-card-item>
+        <v-card-text class="text-caption text-medium-emphasis">{{ card.description }}</v-card-text>
+      </v-card>
+    </div>
 
     <v-text-field v-model="form.name" label="Campaign name" :rules="[requiredName]" class="mb-2" />
     <RichTextEditor

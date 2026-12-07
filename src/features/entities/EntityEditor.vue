@@ -92,15 +92,14 @@ function locationRoute(id: string) {
       />
     </div>
 
-    <v-row>
-      <v-col cols="12" lg="7">
+    <div class="arcana-split">
+      <div>
         <v-text-field v-model="form.name" :label="config.nameLabel" :rules="[requiredName]" />
-        <v-row dense>
-          <v-col
+        <div class="arcana-form-grid">
+          <div
             v-for="field in shortFields"
             :key="field.key"
-            cols="12"
-            :sm="'cols' in field ? (field.cols ?? 12) : 12"
+            :style="{ '--arcana-span': 'cols' in field ? (field.cols ?? 12) : 12 }"
           >
             <v-select v-if="field.type === 'role'" v-model="form[field.key]" :items="roleItems" :label="field.label">
               <template #selection="{ item }">
@@ -129,8 +128,8 @@ function locationRoute(id: string) {
               :placeholder="'placeholder' in field ? field.placeholder : undefined"
               :hint="'hint' in field ? field.hint : undefined"
             />
-          </v-col>
-        </v-row>
+          </div>
+        </div>
         <div v-if="placesWithin.length" class="mb-4">
           <div class="text-body-2 text-medium-emphasis mb-1">Places within</div>
           <v-chip
@@ -153,16 +152,16 @@ function locationRoute(id: string) {
             @update:model-value="form[field.key] = $event"
           />
         </div>
-      </v-col>
-      <v-col cols="12" lg="5">
+      </div>
+      <div>
         <ConnectionsPanel
           :self="self"
           :self-name="form.name || 'Unnamed'"
           :types="config.connections"
           :campaign-id="record.ownerId"
         />
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
     <ConfirmDialog
       v-model="confirmDelete"
