@@ -81,19 +81,22 @@ async function remove() {
       />
     </div>
 
-    <v-row>
-      <v-col cols="12" sm="8">
-        <v-text-field v-model="form.title" label="Title" placeholder="Untitled session" :autofocus="!session.title" />
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-text-field
-          :model-value="form.playedOn ?? ''"
-          label="Played on"
-          type="date"
-          @update:model-value="form.playedOn = $event || null"
-        />
-      </v-col>
-    </v-row>
+    <div class="arcana-form-grid">
+      <v-text-field
+        v-model="form.title"
+        label="Title"
+        placeholder="Untitled session"
+        :autofocus="!session.title"
+        style="--arcana-span: 8"
+      />
+      <v-text-field
+        :model-value="form.playedOn ?? ''"
+        label="Played on"
+        type="date"
+        style="--arcana-span: 4"
+        @update:model-value="form.playedOn = $event || null"
+      />
+    </div>
 
     <div class="d-flex flex-column ga-6">
       <RichTextEditor v-model="form.description" label="Description" hint="What this session is about, at a glance." />
