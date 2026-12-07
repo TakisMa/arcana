@@ -106,8 +106,8 @@ async function remove() {
       />
     </div>
 
-    <v-row>
-      <v-col cols="12" md="7">
+    <div class="arcana-split arcana-split--md">
+      <div>
         <v-text-field v-model="form.name" label="Name" :rules="[requiredName]" />
         <v-select v-model="form.size" :items="sizeItems" label="Size" hint="Squares on a 5-foot grid" persistent-hint />
         <v-autocomplete
@@ -141,9 +141,9 @@ async function remove() {
           />
         </v-list>
         <p v-else class="text-body-2 text-medium-emphasis">Not placed on any map yet.</p>
-      </v-col>
+      </div>
 
-      <v-col cols="12" md="5">
+      <div>
         <div class="d-flex align-center ga-4 mb-4">
           <TokenAvatar :token="{ ...token, name: form.name, color: form.color }" size="96" />
           <div class="d-flex flex-column ga-2">
@@ -173,8 +173,8 @@ async function remove() {
           width="100%"
           aria-label="Token color"
         />
-      </v-col>
-    </v-row>
+      </div>
+    </div>
 
     <ConfirmDialog
       v-model="confirmDelete"
