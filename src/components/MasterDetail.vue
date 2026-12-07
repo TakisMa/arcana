@@ -1,10 +1,10 @@
-<script setup lang="ts">
+<script setup>
 import {useDisplay} from 'vuetify'
 
 /**
  * A list beside the selected record on wide screens; on narrow screens, the list or the record, one at a time.
  */
-defineProps<{title: string; showDetail: boolean}>()
+defineProps({title: {type: String, required: true}, showDetail: {type: Boolean, required: true}})
 const {mdAndUp} = useDisplay()
 </script>
 

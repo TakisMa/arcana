@@ -1,11 +1,11 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {mdiArrowLeft, mdiArrowRight, mdiDiceD20, mdiDownload, mdiMagnify, mdiPlus} from '@mdi/js'
 import {downloadBlob} from '@/composables/download'
 import {formatDate} from '@/composables/format'
 import {filterSessions, sessionTitle, sessionToResume} from '@/domain/sessions'
-import type {Session, SessionStatus} from '@/domain/types'
+
 import {useCampaignsStore} from '@/stores/campaigns'
 import {useSessionsStore} from '@/stores/records'
 import {useUiStore} from '@/stores/ui'
@@ -18,25 +18,25 @@ const campaigns = useCampaignsStore()
 const sessions = useSessionsStore()
 const ui = useUiStore()
 
-const campaignId = computed(() => route.params.campaignId as string)
+const campaignId = computed(() => route.params.campaignId)
 const campaign = computed(() => campaigns.get(campaignId.value))
-const selected = computed(() => sessions.get(route.params.recordId as string | undefined))
+const selected = computed(() => sessions.get(route.params.recordId))
 
 const query = ref('')
-const status = ref<SessionStatus | null>(null)
+const status = ref(null)
 const statusItems = [{value: null, title: 'All statuses'}, ...STATUS_OPTIONS]
 const shown = computed(() => filterSessions(sessions.list, query.value ?? '', status.value))
 const resume = computed(() => sessionToResume(sessions.list))
 
 const twoDigits = new Intl.NumberFormat(undefined, {minimumIntegerDigits: 2, useGrouping: false})
-const numberOf = (session: Session) => sessions.numbers.get(session.id) ?? 0
+const numberOf = session => sessions.numbers.get(session.id) ?? 0
 
-const sessionRoute = (session: Session) => ({
+const sessionRoute = session => ({
 	name: 'sessions',
 	params: {campaignId: campaignId.value, recordId: session.id},
 })
 
-function actionLabel(session: Session) {
+function actionLabel(session) {
 	if (session.status === 'completed') return 'Review session'
 	return session.isZero ? 'Continue setup' : 'Continue preparation'
 }

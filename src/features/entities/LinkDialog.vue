@@ -1,20 +1,19 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref, watch} from 'vue'
-import type {EntityType, Id} from '@/domain/types'
-import type {EntitySummary} from '@/composables/useEntities'
+
 import {ENTITY_LABELS, LINK_LABEL_SUGGESTIONS} from './labels'
 
 /** Adds a connection (pick who, describe how), or edits an existing connection's description. */
-const props = defineProps<{
-	type: EntityType
-	options: EntitySummary[]
-	/** When set, the dialog edits this connection; the other end can't change. */
-	editing?: {targetId: Id; targetName: string; label: string} | null
-}>()
-const open = defineModel<boolean>({required: true})
-const emit = defineEmits<{save: [value: {targetId: Id; label: string}]}>()
+const props = defineProps({
+	type: {type: String, required: true},
+	options: {type: Array, required: true},
+	/** When set ({targetId, targetName, label}), the dialog edits this connection; the other end can't change. */
+	editing: {type: Object, default: undefined},
+})
+const open = defineModel({type: Boolean, required: true})
+const emit = defineEmits(['save'])
 
-const targetId = ref<Id | null>(null)
+const targetId = ref(null)
 const label = ref('')
 const labels = computed(() => ENTITY_LABELS[props.type])
 const items = computed(() =>

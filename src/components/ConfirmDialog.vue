@@ -1,8 +1,12 @@
-<script setup lang="ts">
+<script setup>
 /** Asks before a destructive action. The confirm button is the dialog's only colored action. */
-defineProps<{title: string; text: string; confirmText?: string}>()
-const open = defineModel<boolean>({required: true})
-const emit = defineEmits<{confirm: []}>()
+defineProps({
+	title: {type: String, required: true},
+	text: {type: String, required: true},
+	confirmText: {type: String, default: undefined},
+})
+const open = defineModel({type: Boolean, required: true})
+const emit = defineEmits(['confirm'])
 
 function confirm() {
 	open.value = false

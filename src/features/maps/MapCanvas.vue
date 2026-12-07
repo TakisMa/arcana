@@ -1,9 +1,9 @@
-<script setup lang="ts">
+<script setup>
 import {computed, onBeforeUnmount, onMounted, reactive, ref, toRef, watch} from 'vue'
 import {mdiEyeOff} from '@mdi/js'
 import {useAssetUrl} from '@/composables/useAssetUrl'
-import {clampToMap, snapToGrid, tokenExtent, type Point} from '@/domain/grid'
-import type {BattleMap, Id, Placement, Token} from '@/domain/types'
+import {clampToMap, snapToGrid, tokenExtent} from '@/domain/grid'
+
 import TokenAvatar from '@/features/tokens/TokenAvatar.vue'
 
 /**
@@ -11,51 +11,48 @@ import TokenAvatar from '@/features/tokens/TokenAvatar.vue'
  * buttons to zoom, drag a token to move it. Tokens are buttons: Tab to one, then use the arrow keys to move it one
  * square, Delete to take it off the map. A move is saved once, when the token is dropped.
  */
-const props = defineProps<{
-	map: BattleMap
-	tokens: ReadonlyMap<Id, Token>
-	selectedId: Id | null
-}>()
-const emit = defineEmits<{
-	select: [placementId: Id | null]
-	move: [placementId: Id, to: Point]
-	remove: [placementId: Id]
-}>()
+const props = defineProps({
+	map: {type: Object, required: true},
+	/** The campaign's tokens by ID. */
+	tokens: {type: Map, required: true},
+	selectedId: {type: [String, null], required: true},
+})
+const emit = defineEmits(['select', 'move', 'remove'])
 
 const MIN_ZOOM = 0.05
 const MAX_ZOOM = 8
 
 const imageUrl = useAssetUrl(toRef(() => props.map.imageAssetId))
-const viewport = ref<HTMLElement>()
+const viewport = ref()
 const view = reactive({x: 0, y: 0, zoom: 1})
 
 /** The placement being dragged, at its unsnapped position. */
-const drag = ref<{id: Id; pointerId: number; start: Point; origin: Point; at: Point; moved: boolean} | null>(null)
-const pan = ref<{pointerId: number; start: Point; origin: Point} | null>(null)
+const drag = ref(null)
+const pan = ref(null)
 
 const gridStep = computed(() => (props.map.grid.enabled && props.map.grid.size > 0 ? props.map.grid.size : 0))
 
-function extentOf(placement: Placement): number {
+function extentOf(placement) {
 	return tokenExtent(props.tokens.get(placement.tokenId)?.size ?? 1, props.map.grid)
 }
 
-function positionOf(placement: Placement): Point {
+function positionOf(placement) {
 	return drag.value?.id === placement.id ? drag.value.at : placement
 }
 
-function settle(placement: Placement, point: Point): Point {
+function settle(placement, point) {
 	const extent = extentOf(placement)
 	return clampToMap(snapToGrid(point, props.map.grid), extent, props.map.width, props.map.height)
 }
 
 // ── View ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function clampZoom(zoom: number) {
+function clampZoom(zoom) {
 	return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom))
 }
 
 /** Zooms by `factor`, keeping the map point under `anchor` (viewport pixels) in place. */
-function zoomBy(factor: number, anchor?: Point) {
+function zoomBy(factor, anchor) {
 	adjusted = true
 	const box = viewport.value?.getBoundingClientRect()
 	const at = anchor ?? {x: (box?.width ?? 0) / 2, y: (box?.height ?? 0) / 2}
@@ -81,21 +78,21 @@ function fit() {
 }
 
 /** The map point at the center of the viewport, where new tokens are placed. */
-function center(): Point {
+function center() {
 	const box = viewport.value?.getBoundingClientRect()
 	if (!box) return {x: 0, y: 0}
 	return {x: (box.width / 2 - view.x) / view.zoom, y: (box.height / 2 - view.y) / view.zoom}
 }
 
-function onWheel(event: WheelEvent) {
+function onWheel(event) {
 	event.preventDefault()
-	const box = viewport.value!.getBoundingClientRect()
+	const box = viewport.value.getBoundingClientRect()
 	zoomBy(Math.exp(-event.deltaY * 0.0015), {x: event.clientX - box.left, y: event.clientY - box.top})
 }
 
 /** Until the DM pans or zooms, the map keeps fitting the viewport as it resizes (window, details panel). */
 let adjusted = false
-let resizeObserver: ResizeObserver | undefined
+let resizeObserver
 onMounted(() => {
 	resizeObserver = new ResizeObserver(() => {
 		if (!adjusted) fit()
@@ -113,14 +110,14 @@ watch(
 
 // ── Pointer ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function onStagePointerDown(event: PointerEvent) {
+function onStagePointerDown(event) {
 	if (event.button !== 0 || drag.value) return
 	emit('select', null)
 	pan.value = {pointerId: event.pointerId, start: {x: event.clientX, y: event.clientY}, origin: {...view}}
 	viewport.value?.setPointerCapture(event.pointerId)
 }
 
-function onTokenPointerDown(event: PointerEvent, placement: Placement) {
+function onTokenPointerDown(event, placement) {
 	if (event.button !== 0) return
 	event.stopPropagation()
 	emit('select', placement.id)
@@ -135,7 +132,7 @@ function onTokenPointerDown(event: PointerEvent, placement: Placement) {
 	viewport.value?.setPointerCapture(event.pointerId)
 }
 
-function onPointerMove(event: PointerEvent) {
+function onPointerMove(event) {
 	if (drag.value && event.pointerId === drag.value.pointerId) {
 		const dx = (event.clientX - drag.value.start.x) / view.zoom
 		const dy = (event.clientY - drag.value.start.y) / view.zoom
@@ -148,7 +145,7 @@ function onPointerMove(event: PointerEvent) {
 	}
 }
 
-function onPointerUp(event: PointerEvent) {
+function onPointerUp(event) {
 	const current = drag.value
 	if (current && event.pointerId === current.pointerId) {
 		drag.value = null
@@ -163,14 +160,14 @@ function onPointerUp(event: PointerEvent) {
 
 // ── Keyboard ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const ARROWS: Record<string, Point> = {
+const ARROWS = {
 	ArrowLeft: {x: -1, y: 0},
 	ArrowRight: {x: 1, y: 0},
 	ArrowUp: {x: 0, y: -1},
 	ArrowDown: {x: 0, y: 1},
 }
 
-function onTokenKeydown(event: KeyboardEvent, placement: Placement) {
+function onTokenKeydown(event, placement) {
 	const arrow = ARROWS[event.key]
 	if (arrow) {
 		event.preventDefault()
@@ -185,14 +182,14 @@ function onTokenKeydown(event: KeyboardEvent, placement: Placement) {
 	}
 }
 
-function onViewportKeydown(event: KeyboardEvent) {
+function onViewportKeydown(event) {
 	if (event.target !== viewport.value) return
 	if (event.key === '+' || event.key === '=') zoomBy(1.25)
 	else if (event.key === '-') zoomBy(0.8)
 	else if (event.key === '0') fitView()
 }
 
-function label(placement: Placement): string {
+function label(placement) {
 	const token = props.tokens.get(placement.tokenId)
 	return `${token?.name || 'Unnamed token'}${placement.hidden ? ', hidden from players' : ''}`
 }
@@ -275,7 +272,7 @@ defineExpose({zoomBy, fit: fitView, center})
 			>
 				<TokenAvatar
 					v-if="tokens.get(placement.tokenId)"
-					:token="tokens.get(placement.tokenId)!"
+					:token="tokens.get(placement.tokenId)"
 					:size="extentOf(placement)"
 					class="arcana-map__avatar"
 					:style="{fontSize: `${extentOf(placement) * 0.45}px`}"

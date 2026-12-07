@@ -9,21 +9,31 @@ Run from the repository root. Node `^20.19.0 || >=22.12.0`.
 | Command             | What it does                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------ |
 | `npm run dev`       | Dev server at http://127.0.0.1:4173                                                                    |
-| `npm run build`     | Type-checks (`vue-tsc`) and builds to `dist/`                                                          |
-| `npm run check`     | Lint, format check, type check and unit tests: run before every commit                                 |
-| `npm run test:unit` | Vitest (jsdom, `fake-indexeddb`) for `tests/unit/**/*.spec.ts`                                         |
+| `npm run build`     | Builds to `dist/`                                                                                      |
+| `npm run check`     | Lint, format check and unit tests: run before every commit                                             |
+| `npm run test:unit` | Vitest (jsdom, `fake-indexeddb`) for `tests/unit/**/*.spec.js`                                         |
 | `npm run test:e2e`  | Playwright against the production build; set `PLAYWRIGHT_CHROMIUM_PATH` to use a preinstalled Chromium |
 | `npm run format`    | Prettier: tabs, no semicolons, single quotes, width 120                                                |
 
 `npm run check` and `npm run build` must both pass before a change is committed.
+
+## Language
+
+The project is written in **JavaScript** (ES modules), not TypeScript.
+
+- New files are `.js` or `.vue` with `<script setup>`. Don't add `.ts` files, `lang="ts"` or TypeScript tooling.
+- Declare component props with `defineProps({...})`, giving each a `type` and `required` or `default`; list events
+  with `defineEmits([...])`.
+- Record shapes are documented as JSDoc typedefs in `src/domain/types.js`. Keep them current. Nothing checks them, so
+  cover behavior with tests and validate data that comes from outside the app (such as backup files).
 
 ## Architecture
 
 ```
 src/
   plugins/     vuetify (theme), router (hash history), pinia
-  domain/      plain TypeScript rules and types: no Vue, no storage, no DOM
-  services/    Dexie database, Repository<T> implementations, assets, backup
+  domain/      plain JavaScript rules and the data model: no Vue, no storage, no DOM
+  services/    Dexie database, repository implementations, assets, backup
   stores/      Pinia stores, one per kind of record
   features/    screens and components of one feature
   components/  components several features share
@@ -33,8 +43,8 @@ src/
 - **One owner per kind of data.** Each kind of record (campaigns, sessions, players, NPCs, organizations, locations,
   tokens, maps, links) has one Pinia store that holds its records in a map by ID.
 - **Only store actions write.** Components read getters and call actions; they never change a record, not even a copy.
-- **Stores reach storage only through the `Repository<T>` interface** (`src/services/repository.ts`). Components and
-  composables never import Dexie or `src/services/db.ts`.
+- **Stores reach storage only through the `Repository` contract** (documented in `src/services/repository.js`).
+  Components and composables never import Dexie or `src/services/db.js`.
 - **Records reference each other by ID.** Relationships between players, NPCs, organizations and locations are `Link`
   records; never embed one record in another.
 - **`ownerId`** on players, NPCs, organizations, locations, tokens, maps and links is the owning campaign's ID. It is

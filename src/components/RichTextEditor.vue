@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {onBeforeUnmount, watch} from 'vue'
 import {EditorContent, useEditor} from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
@@ -19,8 +19,12 @@ import {
 } from '@mdi/js'
 
 /** A rich-text field whose value is Markdown. */
-const props = defineProps<{label: string; hint?: string; minHeight?: number}>()
-const model = defineModel<string>({default: ''})
+const props = defineProps({
+	label: {type: String, required: true},
+	hint: {type: String, default: undefined},
+	minHeight: {type: Number, default: undefined},
+})
+const model = defineModel({type: String, default: ''})
 
 let lastEmitted = model.value
 
@@ -51,9 +55,8 @@ watch(model, value => {
 
 onBeforeUnmount(() => editor.value?.destroy())
 
-type Action = {icon: string; label: string; run: () => void; active?: () => boolean; enabled?: () => boolean}
-const chain = () => editor.value!.chain().focus()
-const actions: (Action | 'divider')[] = [
+const chain = () => editor.value.chain().focus()
+const actions = [
 	{icon: mdiFormatBold, label: 'Bold', run: () => chain().toggleBold().run(), active: () => isActive('bold')},
 	{icon: mdiFormatItalic, label: 'Italic', run: () => chain().toggleItalic().run(), active: () => isActive('italic')},
 	{
@@ -104,7 +107,7 @@ const actions: (Action | 'divider')[] = [
 	{icon: mdiRedo, label: 'Redo', run: () => chain().redo().run(), enabled: () => !!editor.value?.can().redo()},
 ]
 
-function isActive(name: string, attributes?: Record<string, unknown>) {
+function isActive(name, attributes) {
 	return !!editor.value?.isActive(name, attributes)
 }
 

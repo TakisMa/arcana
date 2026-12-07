@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref, toRef} from 'vue'
 import {useRouter} from 'vue-router'
 import {mdiArrowLeft, mdiChevronDown, mdiChevronUp, mdiDelete} from '@mdi/js'
@@ -7,12 +7,12 @@ import RichTextEditor from '@/components/RichTextEditor.vue'
 import SaveStatus from '@/components/SaveStatus.vue'
 import {useAutosave} from '@/composables/useAutosave'
 import {sessionTitle} from '@/domain/sessions'
-import type {Session} from '@/domain/types'
+
 import {useSessionsStore} from '@/stores/records'
 import {useWorkspaceStore} from '@/stores/workspace'
 import {STATUS_LABELS, STATUS_OPTIONS} from './labels'
 
-const props = defineProps<{session: Session}>()
+const props = defineProps({session: {type: Object, required: true}})
 const sessions = useSessionsStore()
 const workspace = useWorkspaceStore()
 const router = useRouter()
@@ -31,7 +31,7 @@ const {form, status, flush} = useAutosave(
 
 const confirmDelete = ref(false)
 
-async function move(direction: -1 | 1) {
+async function move(direction) {
 	await flush()
 	await sessions.move(props.session.id, direction)
 }

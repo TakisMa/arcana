@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {mdiChessPawn, mdiMagnify, mdiPlus} from '@mdi/js'
@@ -7,7 +7,7 @@ import NameDialog from '@/components/NameDialog.vue'
 import {useEntities} from '@/composables/useEntities'
 import {matchesQuery} from '@/domain/search'
 import {sizeTitle} from '@/domain/tokens'
-import type {Token} from '@/domain/types'
+
 import {useTokensStore} from '@/stores/records'
 import TokenAvatar from './TokenAvatar.vue'
 import TokenEditor from './TokenEditor.vue'
@@ -17,18 +17,18 @@ const router = useRouter()
 const tokens = useTokensStore()
 const entities = useEntities()
 
-const campaignId = computed(() => route.params.campaignId as string)
-const selected = computed(() => tokens.get(route.params.recordId as string | undefined))
+const campaignId = computed(() => route.params.campaignId)
+const selected = computed(() => tokens.get(route.params.recordId))
 const search = ref('')
 const visible = computed(() => tokens.list.filter(token => matchesQuery(token.name, search.value)))
 
-function subtitle(token: Token): string {
+function subtitle(token) {
 	const linked = token.linkedRef && entities.nameOf(token.linkedRef)
 	return [sizeTitle(token.size), linked !== token.name && linked].filter(Boolean).join(' · ')
 }
 
 const creating = ref(false)
-async function create(name: string) {
+async function create(name) {
 	const token = await tokens.create({name})
 	search.value = ''
 	await router.push({name: 'tokens', params: {campaignId: campaignId.value, recordId: token.id}})

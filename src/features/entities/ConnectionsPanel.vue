@@ -1,17 +1,22 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref} from 'vue'
 import {mdiDelete, mdiLinkVariant, mdiPencil, mdiPlus} from '@mdi/js'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import {useEntities} from '@/composables/useEntities'
 import {connectionsOfType, isConnected, otherEnd} from '@/domain/links'
-import type {EntityRef, EntityType, Link} from '@/domain/types'
+
 import {useLinksStore} from '@/stores/records'
 import {useWorkspaceStore} from '@/stores/workspace'
 import {ENTITY_LABELS} from './labels'
 import LinkDialog from './LinkDialog.vue'
 
 /** The connections of one entity, grouped by the kind of entity on the other end. */
-const props = defineProps<{self: EntityRef; selfName: string; types: EntityType[]; campaignId: string}>()
+const props = defineProps({
+	self: {type: Object, required: true},
+	selfName: {type: String, required: true},
+	types: {type: Array, required: true},
+	campaignId: {type: String, required: true},
+})
 
 const links = useLinksStore()
 const workspace = useWorkspaceStore()
@@ -26,8 +31,8 @@ const tabs = computed(() =>
 )
 
 const dialogOpen = ref(false)
-const dialogType = ref<EntityType>(props.types[0]!)
-const editing = ref<Link | null>(null)
+const dialogType = ref(props.types[0])
+const editing = ref(null)
 const options = computed(() =>
 	entities
 		.list(dialogType.value)
@@ -43,26 +48,26 @@ const editingView = computed(() => {
 	return {targetId: other.id, targetName: entities.nameOf(other), label: editing.value.label}
 })
 
-function startAdd(type: EntityType) {
+function startAdd(type) {
 	editing.value = null
 	dialogType.value = type
 	dialogOpen.value = true
 }
 
-function startEdit(link: Link) {
+function startEdit(link) {
 	editing.value = link
 	dialogType.value = otherEnd(link, props.self).type
 	dialogOpen.value = true
 }
 
-async function save({targetId, label}: {targetId: string; label: string}) {
+async function save({targetId, label}) {
 	if (editing.value) await links.update(editing.value.id, {label})
 	else await links.connect(props.self, {type: dialogType.value, id: targetId}, label)
 }
 
-const removing = ref<Link | null>(null)
+const removing = ref(null)
 const confirmOpen = ref(false)
-function startRemove(link: Link) {
+function startRemove(link) {
 	removing.value = link
 	confirmOpen.value = true
 }

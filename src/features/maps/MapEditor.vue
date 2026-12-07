@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref, toRef} from 'vue'
 import {useRouter} from 'vue-router'
 import {
@@ -25,8 +25,8 @@ import RichTextEditor from '@/components/RichTextEditor.vue'
 import SaveStatus from '@/components/SaveStatus.vue'
 import {readImageSize} from '@/composables/images'
 import {useAutosave} from '@/composables/useAutosave'
-import {clampToMap, freeSpot, snapToGrid, tokenExtent, type Point} from '@/domain/grid'
-import type {BattleMap, EntityRef, GridSettings, Id, Token} from '@/domain/types'
+import {clampToMap, freeSpot, snapToGrid, tokenExtent} from '@/domain/grid'
+
 import {requiredName} from '@/domain/validation'
 import TokenAvatar from '@/features/tokens/TokenAvatar.vue'
 import {useLocationsStore, useMapsStore, useNpcsStore, usePlayersStore, useTokensStore} from '@/stores/records'
@@ -34,7 +34,7 @@ import {useUiStore} from '@/stores/ui'
 import {useWorkspaceStore} from '@/stores/workspace'
 import MapCanvas from './MapCanvas.vue'
 
-const props = defineProps<{map: BattleMap}>()
+const props = defineProps({map: {type: Object, required: true}})
 const maps = useMapsStore()
 const tokens = useTokensStore()
 const players = usePlayersStore()
@@ -45,20 +45,20 @@ const ui = useUiStore()
 const router = useRouter()
 
 const map = toRef(props, 'map')
-const canvas = ref<InstanceType<typeof MapCanvas>>()
+const canvas = ref()
 const {form, status} = useAutosave(map, ['name', 'notes'], (id, patch) => {
 	const {name, ...rest} = patch
 	const next = name !== undefined && requiredName(name) === true ? {...rest, name: name.trim()} : rest
 	return Object.keys(next).length ? maps.update(id, next) : Promise.resolve()
 })
 
-function report(error: unknown, fallback: string) {
+function report(error, fallback) {
 	ui.notify(error instanceof Error ? error.message : fallback, 'error')
 }
 
 // ── Image ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
-async function setImage(file: File) {
+async function setImage(file) {
 	try {
 		const size = await readImageSize(file)
 		await maps.setImage(props.map.id, file, size)
@@ -69,7 +69,7 @@ async function setImage(file: File) {
 
 // ── Tokens ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const selectedId = ref<Id | null>(null)
+const selectedId = ref(null)
 const selected = computed(() => props.map.placements.find(p => p.id === selectedId.value) ?? null)
 const selectedToken = computed(() => (selected.value ? tokens.get(selected.value.tokenId) : undefined))
 
@@ -77,13 +77,13 @@ const selectedToken = computed(() => (selected.value ? tokens.get(selected.value
 const withoutToken = computed(() => {
 	const linked = new Set(tokens.list.map(token => token.linkedRef && `${token.linkedRef.type}:${token.linkedRef.id}`))
 	return [
-		...players.list.map(record => ({ref: {type: 'player', id: record.id} as EntityRef, name: record.name})),
-		...npcs.list.map(record => ({ref: {type: 'npc', id: record.id} as EntityRef, name: record.name})),
+		...players.list.map(record => ({ref: {type: 'player', id: record.id}, name: record.name})),
+		...npcs.list.map(record => ({ref: {type: 'npc', id: record.id}, name: record.name})),
 	].filter(entry => !linked.has(`${entry.ref.type}:${entry.ref.id}`))
 })
 
 /** Where a new token goes: the free spot nearest the middle of what's on screen, snapped and kept on the map. */
-function dropPoint(token: Token): Point {
+function dropPoint(token) {
 	const {grid, width, height} = props.map
 	const extent = tokenExtent(token.size, grid)
 	const center = canvas.value?.center() ?? {x: width / 2, y: height / 2}
@@ -101,7 +101,7 @@ function dropPoint(token: Token): Point {
 	return freeSpot(start, extent, taken, grid, width, height)
 }
 
-async function place(token: Token) {
+async function place(token) {
 	try {
 		const placement = await maps.place(props.map.id, token.id, dropPoint(token))
 		selectedId.value = placement.id
@@ -110,7 +110,7 @@ async function place(token: Token) {
 	}
 }
 
-async function placeNew(name: string, linkedRef: EntityRef | null = null) {
+async function placeNew(name, linkedRef = null) {
 	try {
 		await place(await tokens.create({name, linkedRef}))
 	} catch (error) {
@@ -120,11 +120,11 @@ async function placeNew(name: string, linkedRef: EntityRef | null = null) {
 
 const naming = ref(false)
 
-function move(placementId: Id, to: Point) {
+function move(placementId, to) {
 	maps.movePlacement(props.map.id, placementId, to).catch(error => report(error, 'The move could not be saved.'))
 }
 
-function removePlacement(placementId: Id) {
+function removePlacement(placementId) {
 	if (selectedId.value === placementId) selectedId.value = null
 	maps.removePlacement(props.map.id, placementId).catch(error => report(error, 'The token could not be removed.'))
 }
@@ -138,11 +138,11 @@ function toggleHidden() {
 
 // ── Grid ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-function setGrid(patch: Partial<GridSettings>) {
+function setGrid(patch) {
 	maps.updateGrid(props.map.id, patch).catch(error => report(error, 'The grid could not be saved.'))
 }
 
-function gridNumber(key: 'size' | 'offsetX' | 'offsetY', value: number | null) {
+function gridNumber(key, value) {
 	const number = Number(value)
 	if (!Number.isFinite(number) || (key === 'size' && number < 5)) return
 	setGrid({[key]: number})
@@ -153,7 +153,7 @@ function gridNumber(key: 'size' | 'offsetX' | 'offsetY', value: number | null) {
 const showDetails = ref(false)
 const locationItems = computed(() => locations.list.map(location => ({title: location.name, value: location.id})))
 
-function setLocation(locationId: Id | null) {
+function setLocation(locationId) {
 	maps.update(props.map.id, {locationId: locationId ?? null}).catch(error => report(error, 'Not saved.'))
 }
 

@@ -1,4 +1,4 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref, watch} from 'vue'
 import {useRoute} from 'vue-router'
 import {useDisplay} from 'vuetify'
@@ -14,7 +14,7 @@ const workspace = useWorkspaceStore()
 const ui = useUiStore()
 const {mdAndUp} = useDisplay()
 
-const campaignId = computed(() => route.params.campaignId as string)
+const campaignId = computed(() => route.params.campaignId)
 const campaign = computed(() => campaigns.get(campaignId.value))
 const missing = ref(false)
 

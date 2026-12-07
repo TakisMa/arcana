@@ -1,11 +1,11 @@
-<script setup lang="ts">
+<script setup>
 import {computed, ref} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
 import {mdiMagnify, mdiMap, mdiPlus} from '@mdi/js'
 import MasterDetail from '@/components/MasterDetail.vue'
 import NameDialog from '@/components/NameDialog.vue'
 import {matchesQuery} from '@/domain/search'
-import type {BattleMap} from '@/domain/types'
+
 import {useLocationsStore, useMapsStore} from '@/stores/records'
 import MapEditor from './MapEditor.vue'
 
@@ -14,12 +14,12 @@ const router = useRouter()
 const maps = useMapsStore()
 const locations = useLocationsStore()
 
-const campaignId = computed(() => route.params.campaignId as string)
-const selected = computed(() => maps.get(route.params.recordId as string | undefined))
+const campaignId = computed(() => route.params.campaignId)
+const selected = computed(() => maps.get(route.params.recordId))
 const search = ref('')
 const visible = computed(() => maps.list.filter(map => matchesQuery(map.name, search.value)))
 
-function subtitle(map: BattleMap): string {
+function subtitle(map) {
 	const count = map.placements.length
 	return [
 		locations.get(map.locationId)?.name,
@@ -30,7 +30,7 @@ function subtitle(map: BattleMap): string {
 }
 
 const creating = ref(false)
-async function create(name: string) {
+async function create(name) {
 	const map = await maps.create({name})
 	search.value = ''
 	await router.push({name: 'maps', params: {campaignId: campaignId.value, recordId: map.id}})
