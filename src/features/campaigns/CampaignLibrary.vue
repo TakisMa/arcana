@@ -1,9 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { mdiBookOpenPageVariant, mdiDelete, mdiDotsVertical, mdiDownload, mdiPencil, mdiPlus, mdiUpload } from '@mdi/js'
+import {
+  mdiArrowRight,
+  mdiBookOpenPageVariant,
+  mdiDelete,
+  mdiDotsVertical,
+  mdiDownload,
+  mdiFolderOpenOutline,
+  mdiPencil,
+  mdiPlus,
+  mdiTrayArrowDown,
+} from '@mdi/js'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
-import FilePicker from '@/components/FilePicker.vue'
 import NameDialog from '@/components/NameDialog.vue'
 import { downloadBlob } from '@/composables/download'
 import { formatDate } from '@/composables/format'
@@ -15,6 +24,23 @@ import { useUiStore } from '@/stores/ui'
 const campaigns = useCampaignsStore()
 const ui = useUiStore()
 const router = useRouter()
+
+const latest = computed(() =>
+  campaigns.list.reduce<Campaign | null>((a, c) => (!a || c.updatedAt > a.updatedAt ? c : a), null),
+)
+const libraryList = ref<HTMLElement>()
+const importInput = ref<HTMLInputElement>()
+
+function openLibrary() {
+  libraryList.value?.scrollIntoView({ behavior: 'smooth' })
+}
+
+function pickBackup(event: Event) {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  target.value = ''
+  if (file) void importBackup(file)
+}
 
 const creating = ref(false)
 const newDescription = ref('')
@@ -82,102 +108,139 @@ async function remove() {
 
 <template>
   <v-main>
-    <v-container class="py-8" style="max-width: 1200px">
-      <div class="d-flex flex-wrap align-center ga-4 mb-6">
-        <div class="flex-grow-1">
-          <h1 class="arcana-heading text-h4">Campaigns</h1>
-          <p class="text-medium-emphasis mt-1">
-            Everything for your table, saved in this browser. Export a backup to keep a copy or move to another device.
-          </p>
-        </div>
-        <div v-if="campaigns.list.length" class="d-flex flex-wrap align-center ga-2">
-          <FilePicker
-            label="Import backup"
-            accept="application/json,.json"
-            :icon="mdiUpload"
-            variant="text"
-            size="default"
-            :disabled="importing"
-            @pick="importBackup"
-          />
-          <v-btn variant="text" color="primary" :prepend-icon="mdiDownload" @click="exportBackup()">Export all</v-btn>
-          <v-btn color="primary" :prepend-icon="mdiPlus" @click="startCreate">New campaign</v-btn>
-        </div>
-      </div>
+    <v-container class="library py-10">
+      <header class="library-hero pb-8">
+        <p class="eyebrow">The Dungeon Master’s Atelier</p>
+        <h1 class="arcana-heading library-title">Your adventure awaits.</h1>
+        <p class="text-medium-emphasis mt-3 library-lead">
+          Build a world, prepare the next chapter, and keep every thread within reach.
+        </p>
+      </header>
+      <v-divider class="mb-6" />
 
-      <v-row v-if="!campaigns.loaded">
-        <v-col v-for="n in 3" :key="n" cols="12" sm="6" lg="4">
-          <v-skeleton-loader type="article" />
-        </v-col>
-      </v-row>
+      <v-skeleton-loader v-if="!campaigns.loaded" type="article" />
 
-      <v-empty-state
-        v-else-if="!campaigns.list.length"
-        :icon="mdiBookOpenPageVariant"
-        title="Start your first campaign"
-        text="A campaign holds your sessions, players, NPCs, organizations, locations, maps and tokens."
-      >
-        <template #actions>
-          <v-btn color="primary" :prepend-icon="mdiPlus" @click="startCreate">New campaign</v-btn>
-          <FilePicker
-            label="Import backup"
-            accept="application/json,.json"
-            :icon="mdiUpload"
-            variant="text"
-            size="default"
-            @pick="importBackup"
-          />
-        </template>
-      </v-empty-state>
-
-      <v-row v-else>
-        <v-col v-for="campaign in campaigns.list" :key="campaign.id" cols="12" sm="6" lg="4">
-          <v-card class="h-100 d-flex flex-column" border>
-            <v-card-item>
-              <v-card-title class="arcana-heading">
-                <router-link
-                  :to="{ name: 'overview', params: { campaignId: campaign.id } }"
-                  class="text-high-emphasis text-decoration-none"
-                >
-                  {{ campaign.name }}
-                </router-link>
-              </v-card-title>
-              <v-card-subtitle>Updated {{ formatDate(campaign.updatedAt) }}</v-card-subtitle>
-              <template #append>
-                <v-menu>
-                  <template #activator="{ props }">
-                    <v-btn
-                      v-bind="props"
-                      :icon="mdiDotsVertical"
-                      variant="text"
-                      size="small"
-                      :aria-label="`More actions for ${campaign.name}`"
-                    />
-                  </template>
-                  <v-list density="compact">
-                    <v-list-item :prepend-icon="mdiPencil" title="Rename" @click="startRename(campaign)" />
-                    <v-list-item :prepend-icon="mdiDownload" title="Export backup" @click="exportBackup(campaign)" />
-                    <v-list-item
-                      :prepend-icon="mdiDelete"
-                      title="Delete"
-                      base-color="error"
-                      @click="startDelete(campaign)"
-                    />
-                  </v-list>
-                </v-menu>
-              </template>
-            </v-card-item>
-            <v-card-text class="flex-grow-1 text-medium-emphasis">
-              {{ excerpt(campaign.description) || 'No description yet.' }}
-            </v-card-text>
-            <v-card-actions>
-              <v-btn :to="{ name: 'overview', params: { campaignId: campaign.id } }" color="primary" variant="tonal">
-                Open
+      <template v-else>
+        <v-card v-if="latest" class="latest mb-8" variant="tonal" color="primary" rounded="lg">
+          <v-card-item class="py-5">
+            <p class="eyebrow">Last updated campaign</p>
+            <v-card-title class="arcana-heading text-h5 px-0">{{ latest.name }}</v-card-title>
+            <v-card-subtitle class="px-0">
+              {{ excerpt(latest.description) || `Updated ${formatDate(latest.updatedAt)}` }}
+            </v-card-subtitle>
+            <template #append>
+              <v-btn
+                :to="{ name: 'overview', params: { campaignId: latest.id } }"
+                color="primary"
+                variant="flat"
+                :append-icon="mdiArrowRight"
+              >
+                Continue campaign
               </v-btn>
-            </v-card-actions>
+            </template>
+          </v-card-item>
+        </v-card>
+
+        <div class="d-flex align-baseline mb-3">
+          <h2 class="arcana-heading text-h5 flex-grow-1">Your workspace</h2>
+          <span class="text-caption text-medium-emphasis">{{ campaigns.list.length }} local campaign(s)</span>
+        </div>
+        <div class="arcana-cards mb-4" style="--arcana-card-min: 240px">
+          <v-card class="action h-100" role="button" border :disabled="!campaigns.list.length" @click="openLibrary">
+            <v-card-item>
+              <v-icon :icon="mdiFolderOpenOutline" color="primary" size="small" class="mb-2" />
+              <v-card-title class="arcana-heading text-h6">Open Campaign</v-card-title>
+              <v-card-subtitle class="text-wrap">Browse your local campaign library.</v-card-subtitle>
+            </v-card-item>
           </v-card>
-        </v-col>
-      </v-row>
+          <v-card class="action h-100" role="button" border @click="startCreate">
+            <v-card-item>
+              <v-icon :icon="mdiPlus" color="primary" size="small" class="mb-2" />
+              <v-card-title class="arcana-heading text-h6">New Campaign</v-card-title>
+              <v-card-subtitle class="text-wrap">Establish a new world and its foundation.</v-card-subtitle>
+            </v-card-item>
+          </v-card>
+          <v-card class="action h-100" role="button" border :disabled="importing" @click="importInput?.click()">
+            <v-card-item>
+              <v-icon :icon="mdiTrayArrowDown" color="primary" size="small" class="mb-2" />
+              <v-card-title class="arcana-heading text-h6">Import Campaign</v-card-title>
+              <v-card-subtitle class="text-wrap">Restore campaigns from a backup file.</v-card-subtitle>
+            </v-card-item>
+          </v-card>
+          <input
+            ref="importInput"
+            type="file"
+            accept="application/json,.json"
+            hidden
+            aria-label="Backup file"
+            @change="pickBackup"
+          />
+        </div>
+
+        <v-empty-state
+          v-if="!campaigns.list.length"
+          :icon="mdiBookOpenPageVariant"
+          title="Start your first campaign"
+          text="A campaign holds your sessions, players, NPCs, organizations, locations, maps and tokens."
+        />
+
+        <section v-else ref="libraryList" class="pt-6">
+          <div class="d-flex align-center mb-3">
+            <h2 class="arcana-heading text-h5 flex-grow-1">Campaign library</h2>
+            <v-btn variant="text" color="primary" :prepend-icon="mdiDownload" @click="exportBackup()">
+              Export all
+            </v-btn>
+          </div>
+          <div class="arcana-cards">
+            <v-card v-for="campaign in campaigns.list" :key="campaign.id" class="h-100 d-flex flex-column" border>
+              <v-card-item>
+                <v-card-title class="arcana-heading">
+                  <router-link
+                    :to="{ name: 'overview', params: { campaignId: campaign.id } }"
+                    class="text-high-emphasis text-decoration-none"
+                  >
+                    {{ campaign.name }}
+                  </router-link>
+                </v-card-title>
+                <v-card-subtitle>Updated {{ formatDate(campaign.updatedAt) }}</v-card-subtitle>
+                <template #append>
+                  <v-menu>
+                    <template #activator="{ props }">
+                      <v-btn
+                        v-bind="props"
+                        :icon="mdiDotsVertical"
+                        variant="text"
+                        size="small"
+                        :aria-label="`More actions for ${campaign.name}`"
+                      />
+                    </template>
+                    <v-list density="compact">
+                      <v-list-item :prepend-icon="mdiPencil" title="Rename" @click="startRename(campaign)" />
+                      <v-list-item :prepend-icon="mdiDownload" title="Export backup" @click="exportBackup(campaign)" />
+                      <v-list-item
+                        :prepend-icon="mdiDelete"
+                        title="Delete"
+                        base-color="error"
+                        @click="startDelete(campaign)"
+                      />
+                    </v-list>
+                  </v-menu>
+                </template>
+              </v-card-item>
+              <v-card-text class="flex-grow-1 text-medium-emphasis">
+                {{ excerpt(campaign.description) || 'No description yet.' }}
+              </v-card-text>
+              <v-card-actions>
+                <v-btn :to="{ name: 'overview', params: { campaignId: campaign.id } }" color="primary" variant="tonal">
+                  Open
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </div>
+        </section>
+
+        <p class="text-caption text-medium-emphasis mt-8">Offline workspace · DM only · Physical dice</p>
+      </template>
     </v-container>
 
     <NameDialog v-model="creating" title="New campaign" label="Campaign name" @submit="create">
@@ -206,3 +269,33 @@ async function remove() {
     />
   </v-main>
 </template>
+
+<style scoped>
+.library {
+  max-width: 900px;
+}
+.eyebrow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--v-theme-primary));
+}
+.library-title {
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  line-height: 1.1;
+  max-width: 14ch;
+}
+.library-lead {
+  max-width: 44ch;
+}
+.latest {
+  border-left: 3px solid rgb(var(--v-theme-primary));
+}
+.action {
+  cursor: pointer;
+}
+.action:hover {
+  border-color: rgb(var(--v-theme-primary));
+}
+</style>
