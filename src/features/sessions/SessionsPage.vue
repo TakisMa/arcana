@@ -11,6 +11,7 @@ import {useSessionsStore} from '@/stores/records'
 import {useUiStore} from '@/stores/ui'
 import {STATUS_LABELS, STATUS_OPTIONS} from './labels'
 import SessionEditor from './SessionEditor.vue'
+import SessionZeroPage from '@/features/sessionZero/SessionZeroPage.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -56,7 +57,8 @@ async function exportBackup() {
 </script>
 
 <template>
-	<SessionEditor v-if="selected" :key="selected.id" :session="selected" />
+	<SessionZeroPage v-if="selected?.isZero" :key="selected.id" :session="selected" />
+	<SessionEditor v-else-if="selected" :key="selected.id" :session="selected" />
 
 	<v-container v-else class="py-6" style="max-width: 1100px">
 		<nav class="d-flex align-center ga-2 mb-6" aria-label="Breadcrumb">

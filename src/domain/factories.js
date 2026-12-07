@@ -1,3 +1,4 @@
+import {campaignDefaults} from './campaigns'
 import {newId, now} from './ids'
 
 const DEFAULTS = {
@@ -11,6 +12,7 @@ const DEFAULTS = {
 		playedOn: null,
 		status: 'draft',
 		isZero: false,
+		completedSections: [],
 	}),
 	players: () => ({name: '', playerName: '', summary: '', description: '', notes: ''}),
 	npcs: () => ({name: '', role: 'neutral', summary: '', description: '', motivation: '', notes: ''}),
@@ -32,7 +34,16 @@ const DEFAULTS = {
 
 export function createCampaign(input = {}) {
 	const at = now()
-	return {id: newId(), createdAt: at, updatedAt: at, name: '', description: '', coverAssetId: null, ...input}
+	return {
+		id: newId(),
+		createdAt: at,
+		updatedAt: at,
+		name: '',
+		description: '',
+		coverAssetId: null,
+		...campaignDefaults(),
+		...input,
+	}
 }
 
 /** A new record of the given kind with defaults for every field the input leaves out. */

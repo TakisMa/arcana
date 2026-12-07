@@ -1,10 +1,12 @@
+import {withCampaignDefaults} from './campaigns'
 import {createCampaign, createOwned} from './factories'
 import {newId} from './ids'
+import {completedSections} from './sessionZero'
 import {legacySessionFields} from './sessions'
 import {OWNED_KINDS} from './types'
 
 /** Version of the backup file layout. Raise it when the layout changes, and keep reading every older version. */
-export const BACKUP_FORMAT_VERSION = 2
+export const BACKUP_FORMAT_VERSION = 3
 export const BACKUP_FORMAT = 'arcana-backup'
 
 /**
@@ -42,13 +44,13 @@ export function readBackup(json) {
 			throw new BackupError(`Campaign ${index + 1} in this backup is damaged.`)
 		}
 		const {id, createdAt, updatedAt} = raw.campaign
-		const campaign = {
+		const campaign = withCampaignDefaults({
 			...createCampaign(),
 			...raw.campaign,
 			id,
 			...(typeof createdAt === 'string' ? {createdAt} : {}),
 			...(typeof updatedAt === 'string' ? {updatedAt} : {}),
-		}
+		})
 
 		const records = emptyRecords()
 		const rawRecords = isObject(raw.records) ? raw.records : {}
@@ -62,7 +64,9 @@ export function readBackup(json) {
 				const base = createOwned(kind, campaign.id)
 				// Version 1 sessions have no status or Session Zero flag.
 				const legacy = kind === 'sessions' && version < 2 ? legacySessionFields(row) : {}
-				return {...base, ...legacy, ...row, ownerId: campaign.id}
+				const record = {...base, ...legacy, ...row, ownerId: campaign.id}
+				if (kind === 'sessions') record.completedSections = completedSections(record.completedSections)
+				return record
 			})
 		}
 
@@ -115,7 +119,12 @@ export function withNewIds(bundle) {
 	const entityRef = value => ({...value, id: ids.get(value.id) ?? value.id})
 
 	return {
-		campaign: {...bundle.campaign, id: campaignId, coverAssetId: ref(bundle.campaign.coverAssetId)},
+		campaign: {
+			...bundle.campaign,
+			id: campaignId,
+			coverAssetId: ref(bundle.campaign.coverAssetId),
+			worldMapAssetIds: (bundle.campaign.worldMapAssetIds ?? []).map(ref).filter(Boolean),
+		},
 		assets: bundle.assets.map(owned),
 		records: {
 			sessions: records.sessions.map(owned),

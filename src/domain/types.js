@@ -27,7 +27,23 @@
  *   name: string,
  *   description: Markdown,
  *   coverAssetId: Id | null,
+ *   tagline: string,
+ *   privateNotes: string,
+ *   setting: string,
+ *   era: string,
+ *   startingRegion: string,
+ *   startingYear: string,
+ *   worldManuscript: Markdown,
+ *   importedNotes: string,
+ *   genre: string,
+ *   tone: string,
+ *   themes: string,
+ *   inspirations: string,
+ *   playStyle: string,
+ *   worldMapAssetIds: Id[],
  * }} Campaign
+ * `description` is the short overview. The fields after `coverAssetId` are optional preparation written in Session
+ * Zero, for the DM only. `worldMapAssetIds` are Assets (images or PDFs), unrelated to battle maps.
  */
 
 export const SESSION_STATUSES = ['draft', 'ready', 'completed']
@@ -44,9 +60,11 @@ export const SESSION_STATUSES = ['draft', 'ready', 'completed']
  *   playedOn: CalendarDate | null,
  *   status: SessionStatus,
  *   isZero: boolean,
+ *   completedSections: string[],
  * }} Session
  * `order` is the sort key; the displayed session number is derived from it, never stored. `isZero` marks the
- * campaign's Session Zero: numbered 0 and always first.
+ * campaign's Session Zero: numbered 0 and always first. `completedSections` are the Session Zero section keys the
+ * DM marked as done (see `sessionZero.js`).
  */
 
 /**

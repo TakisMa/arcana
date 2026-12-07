@@ -1,12 +1,14 @@
 import {computed, ref} from 'vue'
 import {defineStore} from 'pinia'
 import {BackupError, backupFileName} from '@/domain/backup'
+import {coverProblem, worldMapProblem} from '@/domain/campaigns'
 import {createCampaign, createOwned} from '@/domain/factories'
 import {withPatch} from '@/domain/records'
 import {OWNED_KINDS} from '@/domain/types'
 import {normalizeName} from '@/domain/validation'
 import {exportCampaigns, importBackup as importBackupFile} from '@/services/backup'
 import {storage} from '@/services/storage'
+import {createAsset} from './images'
 import {useWorkspaceStore} from './workspace'
 
 export const useCampaignsStore = defineStore('campaigns', () => {
@@ -39,13 +41,66 @@ export const useCampaignsStore = defineStore('campaigns', () => {
 		return campaign
 	}
 
-	async function update(id, patch) {
-		const campaign = records.value.get(id)
-		if (!campaign) throw new Error(`No campaign ${id}.`)
-		const next = withPatch(campaign, patch.name === undefined ? patch : {...patch, name: normalizeName(patch.name)})
-		await storage().campaigns.put(next)
-		records.value.set(id, next)
-		return next
+	let writes = Promise.resolve()
+
+	/**
+	 * Changes one campaign, with the files that come and go with it, in one transaction. Changes run one at a time:
+	 * each starts from the result of the one before, so an autosave and an upload never overwrite each other.
+	 * `plan(campaign)` returns `{patch, added, removed}`: the new values, new assets and asset IDs to delete.
+	 */
+	function change(id, plan) {
+		const result = writes.then(async () => {
+			const campaign = records.value.get(id)
+			if (!campaign) throw new Error(`No campaign ${id}.`)
+			const {patch, added = [], removed = []} = plan(campaign)
+			const next = withPatch(campaign, patch)
+			const db = storage()
+			await db.transaction(async () => {
+				if (added.length) await db.assets.putMany(added)
+				await db.campaigns.put(next)
+				if (removed.length) await db.assets.remove(removed)
+			})
+			records.value.set(id, next)
+			return next
+		})
+		writes = result.catch(() => {})
+		return result
+	}
+
+	function update(id, patch) {
+		return change(id, () => ({
+			patch: patch.name === undefined ? patch : {...patch, name: normalizeName(patch.name)},
+		}))
+	}
+
+	/** Sets the cover image, or removes it when `file` is null. The replaced image is deleted. */
+	async function setCover(id, file) {
+		const problem = file && coverProblem(file)
+		if (problem) throw new Error(problem)
+		const asset = file ? createAsset(id, file) : null
+		await change(id, campaign => ({
+			patch: {coverAssetId: asset?.id ?? null},
+			added: asset ? [asset] : [],
+			removed: campaign.coverAssetId ? [campaign.coverAssetId] : [],
+		}))
+	}
+
+	/** Adds world map files. Nothing is added when one of them can't be used. */
+	async function addWorldMaps(id, files) {
+		const problem = files.map(worldMapProblem).find(Boolean)
+		if (problem) throw new Error(problem)
+		const added = files.map(file => createAsset(id, file))
+		await change(id, campaign => ({
+			patch: {worldMapAssetIds: [...campaign.worldMapAssetIds, ...added.map(asset => asset.id)]},
+			added,
+		}))
+	}
+
+	async function removeWorldMap(id, assetId) {
+		await change(id, campaign => ({
+			patch: {worldMapAssetIds: campaign.worldMapAssetIds.filter(other => other !== assetId)},
+			removed: campaign.worldMapAssetIds.includes(assetId) ? [assetId] : [],
+		}))
 	}
 
 	/** Deletes the campaign with everything it owns, in one transaction. */
@@ -86,5 +141,19 @@ export const useCampaignsStore = defineStore('campaigns', () => {
 		return result
 	}
 
-	return {records, loaded, list, get, load, create, update, remove, exportBackup, importBackup}
+	return {
+		records,
+		loaded,
+		list,
+		get,
+		load,
+		create,
+		update,
+		setCover,
+		addWorldMaps,
+		removeWorldMap,
+		remove,
+		exportBackup,
+		importBackup,
+	}
 })
