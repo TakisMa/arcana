@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable } from 'dexie'
+import { legacySessionFields } from '@/domain/sessions'
 import type {
   Asset,
   BattleMap,
@@ -45,5 +46,14 @@ export function openDatabase(name = DATABASE_NAME): ArcanaDatabase {
     maps: 'id, ownerId',
     assets: 'id, ownerId',
   })
+  // Version 2: sessions gained a status and Session Zero. No index changes.
+  db.version(2).upgrade(tx =>
+    tx
+      .table('sessions')
+      .toCollection()
+      .modify(session => {
+        Object.assign(session, legacySessionFields(session))
+      }),
+  )
   return db
 }

@@ -1,7 +1,7 @@
 import { computed, ref, type Ref } from 'vue'
 import { defineStore } from 'pinia'
 import { BackupError, backupFileName } from '@/domain/backup'
-import { createCampaign } from '@/domain/factories'
+import { createCampaign, createOwned } from '@/domain/factories'
 import { withPatch } from '@/domain/records'
 import { OWNED_KINDS, type Campaign, type Id } from '@/domain/types'
 import { normalizeName } from '@/domain/validation'
@@ -28,9 +28,15 @@ export const useCampaignsStore = defineStore('campaigns', () => {
     loaded.value = true
   }
 
+  /** A new campaign starts with its Session Zero. */
   async function create(input: CampaignFields): Promise<Campaign> {
     const campaign = createCampaign({ ...input, name: normalizeName(input.name) })
-    await storage().campaigns.put(campaign)
+    const db = storage()
+    const sessionZero = createOwned('sessions', campaign.id, { isZero: true })
+    await db.transaction(async () => {
+      await db.campaigns.put(campaign)
+      await db.sessions.put(sessionZero)
+    })
     records.value.set(campaign.id, campaign)
     return campaign
   }

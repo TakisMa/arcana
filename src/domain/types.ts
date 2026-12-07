@@ -28,6 +28,9 @@ export interface Campaign extends BaseRecord {
   coverAssetId: Id | null
 }
 
+export const SESSION_STATUSES = ['draft', 'ready', 'completed'] as const
+export type SessionStatus = (typeof SESSION_STATUSES)[number]
+
 export interface Session extends OwnedRecord {
   title: string
   /** Sort key. The displayed session number is derived from the order, never stored. */
@@ -37,6 +40,9 @@ export interface Session extends OwnedRecord {
   generalNotes: Markdown
   plot: Markdown
   playedOn: CalendarDate | null
+  status: SessionStatus
+  /** The campaign's Session Zero: numbered 0 and always first. */
+  isZero: boolean
 }
 
 export interface Player extends OwnedRecord {

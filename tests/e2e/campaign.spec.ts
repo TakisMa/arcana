@@ -1,10 +1,18 @@
 import { expect, test } from '@playwright/test'
-import { createCampaign, createRecord, openSection, saved } from './helpers'
+import { createCampaign, createRecord, saved, selectField } from './helpers'
 
 test('plans a session with all its fields and keeps it after a reload', async ({ page }) => {
   await createCampaign(page, 'The Glass Tower')
-  await openSection(page, 'Sessions')
-  await page.getByRole('button', { name: 'New session' }).first().click()
+  const newSession = page.getByRole('button', { name: 'New session' })
+  await expect(newSession).toBeDisabled()
+  await expect(page.getByRole('alert')).toContainText('Complete Session Zero')
+  await page.getByRole('link', { name: 'Continue preparation' }).click()
+  await expect(page.getByRole('heading', { name: 'Session 0' })).toBeVisible()
+  await selectField(page, 'Status').click()
+  await page.getByRole('option', { name: 'Completed' }).click()
+  await saved(page)
+  await page.getByRole('link', { name: 'Back to sessions' }).click()
+  await newSession.click()
   await expect(page.getByRole('heading', { name: 'Session 1' })).toBeVisible()
 
   await page.getByLabel('Title').fill('Arrival at Saltmere')
@@ -27,7 +35,12 @@ test('plans a session with all its fields and keeps it after a reload', async ({
   for (const [label, text] of Object.entries(texts)) {
     await expect(page.getByRole('textbox', { name: label, exact: true })).toHaveText(text)
   }
-  await expect(page.getByRole('list', { name: 'Sessions' })).toContainText('Arrival at Saltmere')
+  await page.getByRole('link', { name: 'Back to sessions' }).click()
+  const list = page.getByRole('list', { name: 'Sessions' })
+  await expect(list).toContainText('Arrival at Saltmere')
+  await page.getByRole('textbox', { name: 'Find session by title or number' }).fill('saltmere')
+  await expect(page.getByText('1 / 2 sessions')).toBeVisible()
+  await expect(list).not.toContainText('Session Zero')
 })
 
 test('deletes a campaign with everything in it after confirmation', async ({ page }) => {

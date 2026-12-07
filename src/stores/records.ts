@@ -1,8 +1,9 @@
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import { isConnected } from '@/domain/links'
-import { compareByOrder, displayNumbers, moveItem, nextOrder } from '@/domain/ordering'
+import { moveItem, nextOrder } from '@/domain/ordering'
 import { newId } from '@/domain/ids'
+import { canCreateSession, compareSessions, sessionNumbers } from '@/domain/sessions'
 import type { EntityRef, FieldsOf, GridSettings, Id, Link, NpcRole, Placement } from '@/domain/types'
 import type { Point } from '@/domain/grid'
 import { byName } from '@/domain/validation'
@@ -12,22 +13,28 @@ import { ownedRecords } from './ownedRecords'
 const nameOrder = byName<{ name: string }>(record => record.name)
 
 export const useSessionsStore = defineStore('sessions', () => {
-  const base = ownedRecords('sessions', compareByOrder)
+  const base = ownedRecords('sessions', compareSessions)
 
   /** Session numbers derived from the current order. */
-  const numbers = computed(() => displayNumbers(base.list.value))
+  const numbers = computed(() => sessionNumbers(base.list.value))
+
+  /** False while Session Zero is still to be completed. */
+  const canCreate = computed(() => canCreateSession(base.list.value))
 
   /** New sessions go to the end of the list. */
-  function create(input: Partial<FieldsOf<'sessions'>> = {}) {
+  async function create(input: Partial<FieldsOf<'sessions'>> = {}) {
+    if (!canCreate.value) throw new Error('Complete Session Zero before creating Session 1.')
     return base.create({ ...input, order: nextOrder(base.list.value) })
   }
 
+  /** Session Zero stays first: it never moves, and nothing moves before it. */
   async function move(id: Id, direction: -1 | 1) {
-    const changes = moveItem(base.list.value, id, direction)
+    const movable = base.list.value.filter(session => !session.isZero)
+    const changes = moveItem(movable, id, direction)
     await base.updateMany([...changes].map(([sessionId, order]) => ({ id: sessionId, patch: { order } })))
   }
 
-  return { ...base, numbers, create, move }
+  return { ...base, numbers, canCreate, create, move }
 })
 
 export const usePlayersStore = defineStore('players', () => ownedRecords('players', nameOrder))

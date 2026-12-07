@@ -1,13 +1,13 @@
 import { deflateSync } from 'node:zlib'
 import { expect, type Page } from '@playwright/test'
 
-/** A made-up campaign, opened on its overview. */
+/** A made-up campaign, opened on its session selection. */
 export async function createCampaign(page: Page, name: string) {
   await page.goto('/')
   await page.getByRole('button', { name: 'New Campaign' }).first().click()
   await page.getByRole('dialog').getByLabel('Campaign name').fill(name)
   await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
-  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Select your session' })).toBeVisible()
 }
 
 export async function openSection(page: Page, name: string) {

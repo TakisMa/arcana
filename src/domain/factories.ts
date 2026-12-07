@@ -10,6 +10,8 @@ const DEFAULTS: { [K in OwnedKind]: () => FieldsOf<K> } = {
     generalNotes: '',
     plot: '',
     playedOn: null,
+    status: 'draft',
+    isZero: false,
   }),
   players: () => ({ name: '', playerName: '', summary: '', description: '', notes: '' }),
   npcs: () => ({ name: '', role: 'neutral', summary: '', description: '', motivation: '', notes: '' }),

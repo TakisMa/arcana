@@ -56,7 +56,7 @@ function startCreate() {
 
 async function create(name: string) {
 	const campaign = await campaigns.create({name, description: newDescription.value.trim()})
-	await router.push({name: 'overview', params: {campaignId: campaign.id}})
+	await router.push({name: 'sessions', params: {campaignId: campaign.id}})
 }
 
 function startRename(campaign: Campaign) {
@@ -131,7 +131,7 @@ async function remove() {
 						</v-card-subtitle>
 						<template #append>
 							<v-btn
-								:to="{ name: 'overview', params: { campaignId: latest.id } }"
+								:to="{ name: 'sessions', params: { campaignId: latest.id } }"
 								color="primary"
 								variant="flat"
 								:append-icon="mdiArrowRight"
@@ -201,7 +201,7 @@ async function remove() {
 							<v-card-item>
 								<v-card-title class="arcana-heading">
 									<router-link
-										:to="{ name: 'overview', params: { campaignId: campaign.id } }"
+										:to="{ name: 'sessions', params: { campaignId: campaign.id } }"
 										class="text-high-emphasis text-decoration-none"
 									>
 										{{ campaign.name }}
@@ -238,7 +238,7 @@ async function remove() {
 								{{ excerpt(campaign.description) || 'No description yet.' }}
 							</v-card-text>
 							<v-card-actions>
-								<v-btn :to="{ name: 'overview', params: { campaignId: campaign.id } }" color="primary"
+								<v-btn :to="{ name: 'sessions', params: { campaignId: campaign.id } }" color="primary"
 									variant="tonal">
 									Open
 								</v-btn>
