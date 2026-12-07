@@ -3,6 +3,7 @@ import {defineStore} from 'pinia'
 import {isConnected} from '@/domain/links'
 import {moveItem, nextOrder} from '@/domain/ordering'
 import {newId} from '@/domain/ids'
+import {toggleSection} from '@/domain/sessionZero'
 import {canCreateSession, compareSessions, sessionNumbers} from '@/domain/sessions'
 
 import {byName} from '@/domain/validation'
@@ -33,7 +34,12 @@ export const useSessionsStore = defineStore('sessions', () => {
 		await base.updateMany([...changes].map(([sessionId, order]) => ({id: sessionId, patch: {order}})))
 	}
 
-	return {...base, numbers, canCreate, create, move}
+	/** Marks a Session Zero section as done, or as not done again. */
+	function toggleSectionDone(id, key) {
+		return base.update(id, {completedSections: toggleSection(base.get(id)?.completedSections, key)})
+	}
+
+	return {...base, numbers, canCreate, create, move, toggleSectionDone}
 })
 
 export const usePlayersStore = defineStore('players', () => ownedRecords('players', nameOrder))

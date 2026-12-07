@@ -9,6 +9,14 @@
 	letter-spacing: 0.01em;
 }
 
+.arcana-eyebrow {
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: rgb(var(--v-theme-primary));
+}
+
 /* Layout helpers: Vuetify has no grid utilities. Breakpoints match Vuetify's (sm 600px, md 960px, lg 1280px). */
 
 /* Responsive card grid. Set --arcana-card-min on the element for a different minimum card width. */

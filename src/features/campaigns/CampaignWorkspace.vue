@@ -4,6 +4,7 @@ import {useRoute} from 'vue-router'
 import {useDisplay} from 'vuetify'
 import {mdiBookOpenPageVariant} from '@mdi/js'
 import {useCampaignsStore} from '@/stores/campaigns'
+import {useSessionsStore} from '@/stores/records'
 import {useUiStore} from '@/stores/ui'
 import {useWorkspaceStore} from '@/stores/workspace'
 import {CAMPAIGN_SECTIONS} from './sections'
@@ -17,6 +18,10 @@ const {mdAndUp} = useDisplay()
 const campaignId = computed(() => route.params.campaignId)
 const campaign = computed(() => campaigns.get(campaignId.value))
 const missing = ref(false)
+
+// Session Zero brings its own section navigation in place of the campaign's.
+const sessions = useSessionsStore()
+const inSessionZero = computed(() => route.name === 'sessions' && !!sessions.get(route.params.recordId)?.isZero)
 
 watch(
 	campaignId,
@@ -41,7 +46,7 @@ const ready = computed(() => !missing.value && workspace.ownerId === campaignId.
 </script>
 
 <template>
-	<v-navigation-drawer v-if="campaign" v-model="drawer" :permanent="mdAndUp" width="240">
+	<v-navigation-drawer v-if="campaign && !inSessionZero" v-model="drawer" :permanent="mdAndUp" width="240">
 		<v-list nav density="comfortable" aria-label="Campaign sections">
 			<v-list-item
 				v-for="section in CAMPAIGN_SECTIONS"

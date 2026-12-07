@@ -35,6 +35,7 @@ export function createArcanaVuetify() {
 			VTextField: {variant: 'outlined', density: 'comfortable', color: 'primary'},
 			VTextarea: {variant: 'outlined', density: 'comfortable', color: 'primary'},
 			VSelect: {variant: 'outlined', density: 'comfortable', color: 'primary'},
+			VCombobox: {variant: 'outlined', density: 'comfortable', color: 'primary'},
 			VAutocomplete: {variant: 'outlined', density: 'comfortable', color: 'primary'},
 			VFileInput: {variant: 'outlined', density: 'comfortable', color: 'primary'},
 			VBtn: {rounded: 'lg'},

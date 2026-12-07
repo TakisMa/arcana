@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test'
-import {createCampaign, createRecord, saved, selectField} from './helpers'
+import {createCampaign, createRecord, saved} from './helpers'
 
 test('plans a session with all its fields and keeps it after a reload', async ({page}) => {
 	await createCampaign(page, 'The Glass Tower')
@@ -7,11 +7,8 @@ test('plans a session with all its fields and keeps it after a reload', async ({
 	await expect(newSession).toBeDisabled()
 	await expect(page.getByRole('alert')).toContainText('Complete Session Zero')
 	await page.getByRole('link', {name: 'Continue preparation'}).click()
-	await expect(page.getByRole('heading', {name: 'Session 0'})).toBeVisible()
-	await selectField(page, 'Status').click()
-	await page.getByRole('option', {name: 'Completed'}).click()
-	await saved(page)
-	await page.getByRole('link', {name: 'Back to sessions'}).click()
+	await page.getByRole('button', {name: 'Review & Finalize'}).click()
+	await page.getByRole('dialog').getByRole('button', {name: 'Complete Session Zero'}).click()
 	await newSession.click()
 	await expect(page.getByRole('heading', {name: 'Session 1'})).toBeVisible()
 

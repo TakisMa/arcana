@@ -14,7 +14,7 @@ test('exports a campaign, restores it after deletion, and adds a copy when it al
 	await page.getByRole('listitem').filter({hasText: 'Export backup'}).click()
 	const file = await (await download).path()
 	const backup = JSON.parse(await readFile(file, 'utf8'))
-	expect(backup).toMatchObject({format: 'arcana-backup', formatVersion: 2})
+	expect(backup).toMatchObject({format: 'arcana-backup', formatVersion: 3})
 	expect(backup.campaigns[0].records.npcs[0].name).toBe('Vex the Grey')
 
 	await page.getByRole('button', {name: 'More actions for Ζωντανή Ιστορία'}).click()
