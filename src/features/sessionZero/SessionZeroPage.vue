@@ -4,7 +4,6 @@ import {useRouter} from 'vue-router'
 import {useDisplay} from 'vuetify'
 import {mdiArrowLeft, mdiArrowRight, mdiCheck, mdiDiamondOutline, mdiDockLeft, mdiFormatListNumbered} from '@mdi/js'
 import SaveStatus from '@/components/SaveStatus.vue'
-import {STATUS_OPTIONS} from '@/features/sessions/labels'
 import {completedSections, SESSION_ZERO_GROUPS, SESSION_ZERO_SECTIONS} from '@/domain/sessionZero'
 import {SESSION_ZERO_TITLE} from '@/domain/sessions'
 import {useCampaignsStore} from '@/stores/campaigns'
@@ -138,16 +137,6 @@ async function finalize() {
 				<v-btn v-if="!mdAndUp" variant="tonal" :prepend-icon="mdiFormatListNumbered" @click="drawer = true">
 					Steps
 				</v-btn>
-				<v-select
-					:model-value="session.status"
-					:items="STATUS_OPTIONS"
-					label="Status"
-					density="compact"
-					hide-details
-					max-width="200"
-					min-width="180"
-					@update:model-value="sessions.update(session.id, {status: $event})"
-				/>
 				<v-btn
 					variant="outlined"
 					:prepend-icon="isDone(current.key) ? mdiCheck : undefined"

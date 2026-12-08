@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test'
-import {checkerboardPng, createCampaign, openSection, saved, selectField} from './helpers'
+import {checkerboardPng, createCampaign, openSection, saved} from './helpers'
 
 test('prepares the world in Session Zero and keeps it after a reload', async ({page}) => {
 	await createCampaign(page, 'The Ember Road')
@@ -44,17 +44,6 @@ test('prepares the world in Session Zero and keeps it after a reload', async ({p
 	await expect(page.getByRole('img', {name: 'Campaign cover'}).first()).toBeVisible()
 	await expect(page.getByRole('list', {name: 'World maps'})).toContainText('ember.png')
 	await expect(page.getByText('1 of 7 sections completed')).toBeVisible()
-})
-
-test('changes the Session Zero status from the top of the page', async ({page}) => {
-	await createCampaign(page, 'The Salt Choir')
-	await page.getByRole('link', {name: 'Continue preparation'}).click()
-	await selectField(page, 'Status').click()
-	await page.getByRole('option', {name: 'Completed'}).click()
-	await page.reload()
-	await expect(selectField(page, 'Status')).toContainText('Completed')
-	await openSection(page, 'Sessions')
-	await expect(page.getByRole('button', {name: 'New session'})).toBeEnabled()
 })
 
 test('keeps the campaign sections in the top bar during Session Zero', async ({page}) => {
