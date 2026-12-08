@@ -4,6 +4,7 @@ import {useRouter} from 'vue-router'
 import {useDisplay} from 'vuetify'
 import {mdiArrowLeft, mdiArrowRight, mdiCheck, mdiDiamondOutline, mdiDockLeft} from '@mdi/js'
 import SaveStatus from '@/components/SaveStatus.vue'
+import {STATUS_OPTIONS} from '@/features/sessions/labels'
 import {completedSections, SESSION_ZERO_GROUPS, SESSION_ZERO_SECTIONS} from '@/domain/sessionZero'
 import {SESSION_ZERO_TITLE} from '@/domain/sessions'
 import {useCampaignsStore} from '@/stores/campaigns'
@@ -127,9 +128,21 @@ async function finalize() {
 	</v-navigation-drawer>
 
 	<v-container class="py-6" style="max-width: 920px">
-		<nav class="text-caption text-medium-emphasis mb-5 text-break" aria-label="Breadcrumb">
-			Campaign / {{ campaign.name }} / {{ SESSION_ZERO_TITLE }}
-		</nav>
+		<div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-5">
+			<nav class="text-caption text-medium-emphasis text-break" aria-label="Breadcrumb">
+				Campaign / {{ campaign.name }} / {{ SESSION_ZERO_TITLE }}
+			</nav>
+			<v-select
+				:model-value="session.status"
+				:items="STATUS_OPTIONS"
+				label="Status"
+				density="compact"
+				hide-details
+				max-width="200"
+				min-width="180"
+				@update:model-value="sessions.update(session.id, {status: $event})"
+			/>
+		</div>
 		<p class="arcana-eyebrow">Step {{ twoDigits.format(current.step) }} / {{ total }}</p>
 		<h1 class="arcana-heading text-h4 mb-2">{{ current.title }}</h1>
 		<v-btn
