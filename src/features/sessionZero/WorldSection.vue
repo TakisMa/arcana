@@ -65,66 +65,61 @@ async function pickCover(selected) {
 
 <template>
 	<div class="d-flex flex-column ga-3">
-		<v-card border flat tag="section" class="pa-4" aria-labelledby="identity-heading">
-			<h2 id="identity-heading" class="arcana-heading text-h5 mb-2">Campaign Identity</h2>
+		<!-- Identity and tone are short forms: side by side from lg; the world, with its manuscript, takes the full width. -->
+		<div class="arcana-split ga-3">
+			<v-card border flat tag="section" class="pa-4" aria-labelledby="identity-heading">
+				<h2 id="identity-heading" class="arcana-heading text-h5 mb-2">Campaign Identity</h2>
 
-			<FieldLabel label="Campaign title" for-id="campaign-title" required help="The name of your campaign." />
-			<v-text-field
-				id="campaign-title"
-				v-model="form.name"
-				:rules="[requiredName]"
-				aria-required="true"
-				style="max-width: 410px"
-			/>
+				<FieldLabel label="Campaign title" for-id="campaign-title" required help="The name of your campaign." />
+				<v-text-field id="campaign-title" v-model="form.name" :rules="[requiredName]" aria-required="true" />
 
-			<FieldLabel
-				label="Campaign description"
-				for-id="campaign-description"
-				help="A short overview of the adventure, shown in your campaign library."
-			/>
-			<v-textarea
-				id="campaign-description"
-				v-model="form.description"
-				placeholder="A short overview of the adventure"
-				rows="3"
-				auto-grow
-			/>
+				<FieldLabel
+					label="Campaign description"
+					for-id="campaign-description"
+					help="A short overview of the adventure, shown in your campaign library."
+				/>
+				<v-textarea
+					id="campaign-description"
+					v-model="form.description"
+					placeholder="A short overview of the adventure"
+					rows="3"
+					auto-grow
+				/>
 
-			<FieldLabel label="Campaign cover" help="An image that represents the campaign." />
-			<v-file-input
-				v-model="coverFile"
-				label="Choose cover"
-				:accept="COVER_TYPES.join(',')"
-				hint="PNG, JPEG, WebP, or GIF. Oversized static covers are optimized locally."
-				persistent-hint
-				class="mb-3"
-				@update:model-value="pickCover"
-			/>
-			<div v-if="coverUrl" class="d-flex flex-wrap align-end ga-3 mb-4">
-				<v-img :src="coverUrl" alt="Campaign cover" max-width="240" height="135" cover class="rounded-lg" />
-				<v-btn variant="text" color="error" size="small" @click="campaigns.setCover(campaign.id, null)">
-					Remove cover
-				</v-btn>
-			</div>
+				<FieldLabel label="Campaign cover" help="An image that represents the campaign." />
+				<v-file-input
+					v-model="coverFile"
+					label="Choose cover"
+					:accept="COVER_TYPES.join(',')"
+					hint="PNG, JPEG, WebP, or GIF. Oversized static covers are optimized locally."
+					persistent-hint
+					class="mb-3"
+					@update:model-value="pickCover"
+				/>
+				<div v-if="coverUrl" class="d-flex flex-wrap align-end ga-3 mb-4">
+					<v-img :src="coverUrl" alt="Campaign cover" max-width="240" height="135" cover class="rounded-lg" />
+					<v-btn variant="text" color="error" size="small" @click="campaigns.setCover(campaign.id, null)">
+						Remove cover
+					</v-btn>
+				</div>
 
-			<div class="d-flex align-start ga-2">
-				<v-expansion-panels flat>
-					<v-expansion-panel bg-color="surface-variant">
-						<v-expansion-panel-title>Additional Details</v-expansion-panel-title>
-						<v-expansion-panel-text>
-							<v-text-field v-model="form.tagline" label="Tagline" hint="One line that sells it." />
-							<v-textarea v-model="form.privateNotes" label="Private notes" rows="3" auto-grow />
-						</v-expansion-panel-text>
-					</v-expansion-panel>
-				</v-expansion-panels>
-				<HelpButton topic="Additional Details" text="A tagline and notes only you see." />
-			</div>
-		</v-card>
+				<div class="d-flex align-start ga-2">
+					<v-expansion-panels flat>
+						<v-expansion-panel bg-color="surface-variant">
+							<v-expansion-panel-title>Additional Details</v-expansion-panel-title>
+							<v-expansion-panel-text>
+								<v-text-field v-model="form.tagline" label="Tagline" hint="One line that sells it." />
+								<v-textarea v-model="form.privateNotes" label="Private notes" rows="3" auto-grow />
+							</v-expansion-panel-text>
+						</v-expansion-panel>
+					</v-expansion-panels>
+					<HelpButton topic="Additional Details" text="A tagline and notes only you see." />
+				</div>
+			</v-card>
 
-		<v-card border flat tag="section" class="pa-4" aria-labelledby="world-heading">
-			<h2 id="world-heading" class="arcana-heading text-h5 mb-2">World &amp; Setting</h2>
-			<div class="arcana-form-grid">
-				<div v-for="field in WORLD_FIELDS" :key="field.key" style="--arcana-span: 6">
+			<v-card border flat tag="section" class="pa-4" aria-labelledby="tone-heading">
+				<h2 id="tone-heading" class="arcana-heading text-h5 mb-2">Theme &amp; Tone</h2>
+				<div v-for="field in TONE_FIELDS" :key="field.key">
 					<FieldLabel :label="field.label" :for-id="`campaign-${field.key}`" :help="field.help" />
 					<v-combobox
 						:id="`campaign-${field.key}`"
@@ -135,7 +130,48 @@ async function pickCover(selected) {
 						@update:model-value="form[field.key] = $event ?? ''"
 					/>
 				</div>
-				<div style="--arcana-span: 6">
+				<div class="d-flex align-start ga-2">
+					<v-expansion-panels flat>
+						<v-expansion-panel bg-color="surface-variant">
+							<v-expansion-panel-title>Themes, inspirations &amp; play style</v-expansion-panel-title>
+							<v-expansion-panel-text>
+								<v-textarea
+									v-for="field in STYLE_FIELDS"
+									:key="field.key"
+									v-model="form[field.key]"
+									:label="field.label"
+									:hint="field.hint"
+									persistent-hint
+									rows="2"
+									auto-grow
+									class="mb-3"
+								/>
+							</v-expansion-panel-text>
+						</v-expansion-panel>
+					</v-expansion-panels>
+					<HelpButton
+						topic="Themes, inspirations and play style"
+						text="What the story and the table are about."
+					/>
+				</div>
+			</v-card>
+		</div>
+
+		<v-card border flat tag="section" class="pa-4" aria-labelledby="world-heading">
+			<h2 id="world-heading" class="arcana-heading text-h5 mb-2">World &amp; Setting</h2>
+			<div class="arcana-form-grid">
+				<div v-for="field in WORLD_FIELDS" :key="field.key" style="--arcana-span: 6; --arcana-span-lg: 3">
+					<FieldLabel :label="field.label" :for-id="`campaign-${field.key}`" :help="field.help" />
+					<v-combobox
+						:id="`campaign-${field.key}`"
+						:model-value="form[field.key] || null"
+						:items="field.items"
+						placeholder="Select or type your own…"
+						persistent-placeholder
+						@update:model-value="form[field.key] = $event ?? ''"
+					/>
+				</div>
+				<div style="--arcana-span: 6; --arcana-span-lg: 3">
 					<FieldLabel
 						label="Starting Year"
 						for-id="campaign-year"
@@ -151,45 +187,6 @@ async function pickCover(selected) {
 				class="mb-4"
 			/>
 			<WorldMaps :campaign="campaign" />
-		</v-card>
-
-		<v-card border flat tag="section" class="pa-4" aria-labelledby="tone-heading">
-			<h2 id="tone-heading" class="arcana-heading text-h5 mb-2">Theme &amp; Tone</h2>
-			<div v-for="field in TONE_FIELDS" :key="field.key">
-				<FieldLabel :label="field.label" :for-id="`campaign-${field.key}`" :help="field.help" />
-				<v-combobox
-					:id="`campaign-${field.key}`"
-					:model-value="form[field.key] || null"
-					:items="field.items"
-					placeholder="Select or type your own…"
-					persistent-placeholder
-					@update:model-value="form[field.key] = $event ?? ''"
-				/>
-			</div>
-			<div class="d-flex align-start ga-2">
-				<v-expansion-panels flat>
-					<v-expansion-panel bg-color="surface-variant">
-						<v-expansion-panel-title>Themes, inspirations &amp; play style</v-expansion-panel-title>
-						<v-expansion-panel-text>
-							<v-textarea
-								v-for="field in STYLE_FIELDS"
-								:key="field.key"
-								v-model="form[field.key]"
-								:label="field.label"
-								:hint="field.hint"
-								persistent-hint
-								rows="2"
-								auto-grow
-								class="mb-3"
-							/>
-						</v-expansion-panel-text>
-					</v-expansion-panel>
-				</v-expansion-panels>
-				<HelpButton
-					topic="Themes, inspirations and play style"
-					text="What the story and the table are about."
-				/>
-			</div>
 		</v-card>
 	</div>
 </template>
