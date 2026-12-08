@@ -26,8 +26,9 @@
 	grid-template-columns: repeat(auto-fill, minmax(min(var(--arcana-card-min, 260px), 100%), 1fr));
 }
 
-/* 12-column form grid. Children span all 12 columns on small screens, then --arcana-span columns from sm up.
-   Fields keep their own bottom spacing, so only the column gap is set. */
+/* 12-column form grid. Children span all 12 columns on small screens, then --arcana-span columns from sm up and
+   --arcana-span-lg columns from lg up (default: --arcana-span). Fields keep their own bottom spacing, so only the
+   column gap is set. */
 .arcana-form-grid {
 	display: grid;
 	column-gap: 16px;
@@ -41,6 +42,12 @@
 @media (min-width: 600px) {
 	.arcana-form-grid > * {
 		grid-column: span var(--arcana-span, 12);
+	}
+}
+
+@media (min-width: 1280px) {
+	.arcana-form-grid > * {
+		grid-column: span var(--arcana-span-lg, var(--arcana-span, 12));
 	}
 }
 

@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test'
-import {checkerboardPng, createCampaign, createRecord, selectField} from './helpers'
+import {checkerboardPng, createCampaign, createRecord, openSection, selectField} from './helpers'
 
 test('places a token on a battle map, drags and hides it, and keeps it after a reload', async ({page}) => {
 	await createCampaign(page, 'Crypt Crawl')
@@ -54,12 +54,12 @@ test('places a token on a battle map, drags and hides it, and keeps it after a r
 	await expect(page.getByRole('button', {name: 'Ari Thornwood, hidden from players'})).toBeVisible()
 
 	// Deleting a token takes it off the map.
-	await page.getByRole('navigation').getByRole('link', {name: 'Tokens', exact: true}).click()
+	await openSection(page, 'Tokens')
 	await page.getByRole('link', {name: /Ogre/}).click()
 	await page.getByRole('button', {name: 'Delete token'}).click()
 	await expect(page.getByRole('dialog')).toContainText('1 placement')
 	await page.getByRole('dialog').getByRole('button', {name: 'Delete token'}).click()
-	await page.getByRole('navigation').getByRole('link', {name: 'Maps', exact: true}).click()
+	await openSection(page, 'Maps')
 	await page.getByRole('link', {name: /Lower Crypt/}).click()
 	await expect(page.getByRole('button', {name: /^Ari Thornwood/})).toBeVisible()
 	await expect(page.getByRole('button', {name: 'Ogre', exact: true})).toHaveCount(0)

@@ -11,7 +11,7 @@ export async function createCampaign(page, name) {
 }
 
 export async function openSection(page, name) {
-	await page.getByRole('navigation').getByRole('link', {name, exact: true}).click()
+	await page.getByRole('navigation', {name: 'Campaign sections'}).getByRole('link', {name, exact: true}).click()
 }
 
 /** Creates a named record from a section's "New …" button and waits for its editor. */
