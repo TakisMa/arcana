@@ -1,4 +1,5 @@
 import {Dexie} from 'dexie'
+import {withCampaignDefaults} from '@/domain/campaigns'
 import {legacySessionFields} from '@/domain/sessions'
 
 export const DATABASE_NAME = 'arcana'
@@ -30,5 +31,20 @@ export function openDatabase(name = DATABASE_NAME) {
 				Object.assign(session, legacySessionFields(session))
 			}),
 	)
+	// Version 3: campaigns gained world, theme and tone fields; sessions gained completed sections. No index changes.
+	db.version(3).upgrade(async tx => {
+		await tx
+			.table('campaigns')
+			.toCollection()
+			.modify(campaign => {
+				Object.assign(campaign, withCampaignDefaults(campaign))
+			})
+		await tx
+			.table('sessions')
+			.toCollection()
+			.modify(session => {
+				session.completedSections ??= []
+			})
+	})
 	return db
 }
