@@ -12,7 +12,7 @@ import {
 const entityPage = () => import('@/features/entities/EntityPage.vue')
 
 /**
- * The pages of the campaign workspace, each a drawer entry and a route:
+ * The pages of the campaign workspace, each a link in the app bar and a route:
  * - `key`: route name and path segment;
  * - `hasRecords`: true when the page shows one record at `/<key>/:recordId`;
  * - `kind`: the kind of record the page lists, counted on the overview;

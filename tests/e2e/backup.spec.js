@@ -1,6 +1,6 @@
 import {readFile} from 'node:fs/promises'
 import {expect, test} from '@playwright/test'
-import {createCampaign, createRecord, saved} from './helpers'
+import {createCampaign, createRecord, openSection, saved} from './helpers'
 
 test('exports a campaign, restores it after deletion, and adds a copy when it already exists', async ({page}) => {
 	await createCampaign(page, 'Ζωντανή Ιστορία')
@@ -28,7 +28,7 @@ test('exports a campaign, restores it after deletion, and adds a copy when it al
 	await expect(page.getByText('Imported “Ζωντανή Ιστορία”.')).toBeVisible()
 
 	await page.getByRole('link', {name: 'Ζωντανή Ιστορία'}).click()
-	await page.getByRole('navigation').getByRole('link', {name: 'NPCs', exact: true}).click()
+	await openSection(page, 'NPCs')
 	await page.getByRole('link', {name: /Vex the Grey/}).click()
 	await expect(page.getByLabel('Summary')).toHaveValue('Harbor master, secretly a cultist')
 

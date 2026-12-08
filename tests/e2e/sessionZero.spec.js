@@ -1,5 +1,5 @@
 import {expect, test} from '@playwright/test'
-import {checkerboardPng, createCampaign, saved, selectField} from './helpers'
+import {checkerboardPng, createCampaign, openSection, saved, selectField} from './helpers'
 
 test('prepares the world in Session Zero and keeps it after a reload', async ({page}) => {
 	await createCampaign(page, 'The Ember Road')
@@ -53,6 +53,17 @@ test('changes the Session Zero status from the top of the page', async ({page}) 
 	await page.getByRole('option', {name: 'Completed'}).click()
 	await page.reload()
 	await expect(selectField(page, 'Status')).toContainText('Completed')
-	await page.getByRole('link', {name: 'Sessions', exact: true}).click()
+	await openSection(page, 'Sessions')
 	await expect(page.getByRole('button', {name: 'New session'})).toBeEnabled()
+})
+
+test('keeps the campaign sections in the top bar during Session Zero', async ({page}) => {
+	await createCampaign(page, 'The Glass Orchard')
+	await page.getByRole('link', {name: 'Continue preparation'}).click()
+	const sections = page.getByRole('navigation', {name: 'Campaign sections'})
+	await expect(sections.getByRole('link', {name: 'Sessions', exact: true})).toHaveAttribute('aria-current', 'page')
+	await openSection(page, 'NPCs')
+	await expect(page).toHaveURL(/\/npcs$/)
+	await expect(sections.getByRole('link', {name: 'NPCs', exact: true})).toHaveAttribute('aria-current', 'page')
+	await expect(page.getByRole('heading', {name: 'Campaign, World & Tone'})).toHaveCount(0)
 })

@@ -2,7 +2,7 @@
 import {computed, ref} from 'vue'
 import {useRouter} from 'vue-router'
 import {useDisplay} from 'vuetify'
-import {mdiArrowLeft, mdiArrowRight, mdiCheck, mdiDiamondOutline, mdiDockLeft} from '@mdi/js'
+import {mdiArrowLeft, mdiArrowRight, mdiCheck, mdiDiamondOutline, mdiDockLeft, mdiFormatListNumbered} from '@mdi/js'
 import SaveStatus from '@/components/SaveStatus.vue'
 import {STATUS_OPTIONS} from '@/features/sessions/labels'
 import {completedSections, SESSION_ZERO_GROUPS, SESSION_ZERO_SECTIONS} from '@/domain/sessionZero'
@@ -33,9 +33,11 @@ const completed = computed(() => props.session.status === 'completed')
 const twoDigits = new Intl.NumberFormat(undefined, {minimumIntegerDigits: 2, useGrouping: false})
 const stepOf = key => SESSION_ZERO_SECTIONS.find(section => section.key === key).step
 
+// The step list: always shown from md, opened with the Steps button on smaller screens. null follows the screen size.
+const drawerChoice = ref(null)
 const drawer = computed({
-	get: () => ui.drawer ?? mdAndUp.value,
-	set: value => (ui.drawer = value),
+	get: () => drawerChoice.value ?? mdAndUp.value,
+	set: value => (drawerChoice.value = value),
 })
 const collapsed = ref(false)
 const rail = computed(() => collapsed.value && mdAndUp.value)
@@ -53,12 +55,8 @@ async function finalize() {
 <template>
 	<v-navigation-drawer v-model="drawer" :permanent="mdAndUp" :rail="rail" width="260" rail-width="64">
 		<div class="pa-3">
-			<div class="d-flex align-center justify-space-between ga-2">
-				<v-btn v-if="!rail" variant="outlined" size="small" :prepend-icon="mdiArrowLeft" :to="sessionsRoute">
-					Sessions
-				</v-btn>
+			<div v-if="mdAndUp" class="d-flex justify-end">
 				<v-btn
-					v-if="mdAndUp"
 					:icon="mdiDockLeft"
 					variant="text"
 					size="small"
@@ -68,7 +66,7 @@ async function finalize() {
 				/>
 			</div>
 			<template v-if="!rail">
-				<p class="arcana-eyebrow mt-4 text-truncate">{{ campaign.name }}</p>
+				<p class="arcana-eyebrow text-truncate">{{ campaign.name }}</p>
 				<p class="arcana-heading text-h5 text-primary">{{ SESSION_ZERO_TITLE }}</p>
 				<p class="text-body-2">Campaign Foundation</p>
 				<v-progress-linear
@@ -127,32 +125,39 @@ async function finalize() {
 		</template>
 	</v-navigation-drawer>
 
-	<v-container class="py-6" style="max-width: 920px">
-		<div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-5">
-			<nav class="text-caption text-medium-emphasis text-break" aria-label="Breadcrumb">
-				Campaign / {{ campaign.name }} / {{ SESSION_ZERO_TITLE }}
-			</nav>
-			<v-select
-				:model-value="session.status"
-				:items="STATUS_OPTIONS"
-				label="Status"
-				density="compact"
-				hide-details
-				max-width="200"
-				min-width="180"
-				@update:model-value="sessions.update(session.id, {status: $event})"
-			/>
+	<v-container class="py-6" style="max-width: 1440px">
+		<div class="d-flex flex-wrap align-end justify-space-between ga-3">
+			<div style="min-width: 0">
+				<nav class="text-caption text-medium-emphasis text-break mb-3" aria-label="Breadcrumb">
+					Campaign / {{ campaign.name }} / {{ SESSION_ZERO_TITLE }}
+				</nav>
+				<p class="arcana-eyebrow">Step {{ twoDigits.format(current.step) }} / {{ total }}</p>
+				<h1 class="arcana-heading text-h4">{{ current.title }}</h1>
+			</div>
+			<div class="d-flex flex-wrap align-center ga-3">
+				<v-btn v-if="!mdAndUp" variant="tonal" :prepend-icon="mdiFormatListNumbered" @click="drawer = true">
+					Steps
+				</v-btn>
+				<v-select
+					:model-value="session.status"
+					:items="STATUS_OPTIONS"
+					label="Status"
+					density="compact"
+					hide-details
+					max-width="200"
+					min-width="180"
+					@update:model-value="sessions.update(session.id, {status: $event})"
+				/>
+				<v-btn
+					variant="outlined"
+					:prepend-icon="isDone(current.key) ? mdiCheck : undefined"
+					:aria-pressed="isDone(current.key)"
+					@click="sessions.toggleSectionDone(session.id, current.key)"
+				>
+					{{ isDone(current.key) ? 'Done' : 'Mark as done' }}
+				</v-btn>
+			</div>
 		</div>
-		<p class="arcana-eyebrow">Step {{ twoDigits.format(current.step) }} / {{ total }}</p>
-		<h1 class="arcana-heading text-h4 mb-2">{{ current.title }}</h1>
-		<v-btn
-			variant="outlined"
-			:prepend-icon="isDone(current.key) ? mdiCheck : undefined"
-			:aria-pressed="isDone(current.key)"
-			@click="sessions.toggleSectionDone(session.id, current.key)"
-		>
-			{{ isDone(current.key) ? 'Done' : 'Mark as done' }}
-		</v-btn>
 		<v-divider class="my-4" />
 
 		<WorldSection :campaign="campaign" @status="saveStatus = $event" />
